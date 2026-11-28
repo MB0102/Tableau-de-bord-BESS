@@ -11,7 +11,7 @@
 /* ============ Habillage Tufte (défaut) ============ */
 body.theme-tufte{font-family:"Palatino Linotype",Palatino,"Book Antiqua","ET Book",Georgia,serif;
   color:#111;background:#fffff8;line-height:1.55;font-size:16px;-webkit-font-smoothing:antialiased;min-height:100vh}
-body.theme-tufte #app{max-width:960px;margin:0 auto;padding:26px 18px 40px}
+body.theme-tufte #app{max-width:1080px;margin:0 auto;padding:26px 18px 40px}
 body.theme-tufte h1{font-size:27px;font-weight:600;line-height:1.2}
 body.theme-tufte .sub{color:#555;font-size:15px;margin-top:3px;max-width:70ch}
 body.theme-tufte .sub b{color:#111;font-weight:600}
@@ -19,7 +19,7 @@ body.theme-tufte .meta{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap
 body.theme-tufte .btn{font:inherit;font-size:13px;color:#111;background:none;border:1px solid #999;padding:4px 12px;cursor:pointer;border-radius:2px}
 body.theme-tufte .btn:hover{border-color:#111}
 body.theme-tufte .btn[disabled]{opacity:.45;cursor:wait}
-body.theme-tufte .banner{display:none;margin:14px 0 0;font-size:13.5px;color:#555;border-left:2px solid #b2182b;padding-left:10px;line-height:1.55;max-width:75ch}
+body.theme-tufte .banner{display:none;margin:14px 0 0;padding-top:9px;border-top:1px solid #dcdcd4;font-size:13px;color:#666;font-style:italic;line-height:1.55;max-width:70ch}
 body.theme-tufte .banner.info{display:block}
 body.theme-tufte .controls{display:flex;gap:16px 30px;flex-wrap:wrap;align-items:baseline;margin:22px 0 4px}
 body.theme-tufte .microlab{font-size:13px;color:#666;font-variant:small-caps;letter-spacing:.05em}
@@ -29,9 +29,11 @@ body.theme-tufte .ybtn:hover{color:#111}
 body.theme-tufte .ybtn.on{color:#111;border-bottom-color:#111}
 body.theme-tufte .cbtn{font:inherit;font-size:13.5px;color:#a8a8a0;background:none;border:none;border-bottom:2px solid #dcdcd4;padding:1px 3px;cursor:pointer}
 body.theme-tufte .cbtn.on{color:var(--c);border-bottom-color:var(--c)}
-body.theme-tufte section{margin-top:36px}
+body.theme-tufte section{margin-top:38px;display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:44px;align-items:start}
+@media (max-width:900px){body.theme-tufte section{display:block}}
+body.theme-tufte .sn{font-size:12.5px;color:#777;line-height:1.6;max-width:300px;margin-top:7px}
+body.theme-tufte .sn b{color:#555}
 body.theme-tufte h2{font-size:13.5px;font-weight:600;font-variant:small-caps;letter-spacing:.05em;color:#555;margin-bottom:5px}
-body.theme-tufte .hint{font-size:12.5px;color:#9a9a92;font-style:italic;margin-bottom:2px}
 body.theme-tufte #lede{font-size:16.5px;line-height:1.62;max-width:64ch}
 body.theme-tufte #lede .bignum{font-size:30px;font-weight:600;line-height:1;vertical-align:-2px;font-variant-numeric:tabular-nums}
 body.theme-tufte .bar{display:flex;height:5px;margin:14px 0 4px}
@@ -161,30 +163,41 @@ body.theme-dark svg{display:block}
 </div>
 
 <template id="tufte-view">
-  <section id="secLede">
-    <div id="lede"></div>
-    <div id="ledeBar" class="bar"></div>
-    <div id="ledeLabs" class="seglab"></div>
-    <div id="ledeNote" class="note"></div>
+  <section>
+    <div class="main">
+      <div id="lede"></div>
+      <div id="ledeBar" class="bar"></div>
+      <div id="ledeLabs" class="seglab"></div>
+    </div>
+    <aside class="sn" id="ledeNote"></aside>
   </section>
   <section>
-    <h2 id="repTitle">Répartition par réseau</h2>
-    <div id="rep"></div>
-    <div id="repNote" class="note"></div>
+    <div class="main">
+      <h2 id="repTitle">Répartition par réseau</h2>
+      <div id="rep"></div>
+    </div>
+    <aside class="sn" id="repNote"></aside>
   </section>
   <section>
-    <h2>Évolution pluriannuelle — puissance raccordée par réseau (MW)</h2>
-    <div class="hint">Chaque ligne est étiquetée à son extrémité ; touchez une année pour la sélectionner.</div>
-    <div id="evoChart"></div>
+    <div class="main">
+      <h2>Évolution pluriannuelle — puissance raccordée par réseau (MW)</h2>
+      <div id="evoChart"></div>
+    </div>
+    <aside class="sn" id="evoNote">Chaque ligne est étiquetée à son extrémité ; touchez une année (graphique ou frise) pour la sélectionner. Axes range-frame : l'axe des valeurs s'arrête au minimum et au maximum réels des séries tracées. Source : ODRÉ, « Registre national des installations de production et de stockage d'électricité », batteries uniquement.</aside>
   </section>
   <section>
-    <h2>Durée moyenne des batteries (heures) — évolution par réseau</h2>
-    <div id="durChart"></div>
-    <div id="durStats" class="note"></div>
+    <div class="main">
+      <h2>Durée moyenne des batteries (heures) — évolution par réseau</h2>
+      <div id="durChart"></div>
+    </div>
+    <aside class="sn" id="durStats"></aside>
   </section>
   <section>
-    <h2 id="regionsTitle">Classement des régions</h2>
-    <div id="regions"></div>
+    <div class="main">
+      <h2 id="regionsTitle">Classement des régions</h2>
+      <div id="regions"></div>
+    </div>
+    <aside class="sn">Somme des réseaux sélectionnés pour le millésime courant ; les 7 premières régions, points à base zéro sur une échelle commune.</aside>
   </section>
   <footer>
     Source : ODRÉ (opendata.reseaux-energies.fr) — « Registre national des installations de production et de stockage d'électricité », filière Stockage non hydraulique, technologie Batterie, millésimes annuels 2017→2026.<br/>
@@ -457,9 +470,6 @@ function renderEvo(){
     var pts=[];
     years.forEach(function(a,i){if(vals[a][c]>0)pts.push([i,vals[a][c]])});
     if(!pts.length)return;
-    pts.forEach(function(p){
-      s+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="2.1" fill="'+catCol(c)+'"><title>'+years[p[0]]+' — '+CATLAB[c]+' : '+fmt(p[1])+' MW</title></circle>';
-    });
     if(pts.length>1){
       s+='<polyline points="'+pts.map(function(p){return X(p[0])+","+Y(p[1])}).join(" ")+'" fill="none" stroke="'+catCol(c)+'" stroke-width="1.8" stroke-linejoin="round"/>';
     }
@@ -555,7 +565,7 @@ function renderRegions(){
   list.forEach(function(d,i){
     var y=padT+rowH*i+rowH/2;
     s+='<text x="'+(padL-9)+'" y="'+(y+4)+'" text-anchor="end" font-size="'+fs+'" fill="'+INK+'">'+esc(d[0])+'</text>';
-    s+='<line x1="'+padL+'" y1="'+y+'" x2="'+(padL+iw)+'" y2="'+y+'" stroke="'+HAIR+'" stroke-width="1"/>';
+    s+='<line x1="'+padL+'" y1="'+y+'" x2="'+X(d[1])+'" y2="'+y+'" stroke="#d0d0c8" stroke-width="1"/>';
     s+='<circle cx="'+X(d[1])+'" cy="'+y+'" r="3" fill="'+INK+'"><title>'+esc(d[0])+' — '+fmt(d[1])+' MW</title></circle>';
     s+='<text x="'+(X(d[1])+7)+'" y="'+(y+4)+'" font-size="'+fs+'" fill="'+INK+'">'+fmt(d[1])+'</text>';
   });
