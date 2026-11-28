@@ -25,19 +25,9 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Activer Pages si necessaire
-        run: |
-          code=$(curl -s -o /tmp/pages.json -w "%{http_code}" -X POST \
-            -H "Authorization: Bearer $GITHUB_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/pages" \
-            -d '{"build_type":"workflow"}')
-          echo "Activation Pages: HTTP $code"
-          if [ "$code" != "201" ] && [ "$code" != "409" ]; then
-            echo "::warning::HTTP $code (Pages peut etre deja actif)"
-          fi
-
-      - name: Configurer Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - name: Uploader l artifact
         uses: actions/upload-pages-artifact@v3
