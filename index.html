@@ -42,6 +42,7 @@ body.theme-tufte th.num{text-align:right}
 body.theme-tufte td{padding:5px 20px 5px 0;font-size:14.5px;border-bottom:1px solid #e6e6de;vertical-align:baseline}
 body.theme-tufte td.num{text-align:right;font-variant-numeric:tabular-nums}
 body.theme-tufte tr.tot td{border-top:1.5px solid #111;border-bottom:none;font-weight:600}
+@media (max-width:640px){body.theme-tufte th{padding-right:9px;font-size:11.5px}body.theme-tufte td{padding-right:9px;font-size:13.5px}}
 body.theme-tufte td.cat{font-weight:600}
 body.theme-tufte .note{font-size:12px;color:#777;line-height:1.6;margin-top:9px;max-width:74ch}
 body.theme-tufte footer{margin-top:42px;font-size:11.5px;color:#777;line-height:1.65;max-width:80ch}
@@ -413,7 +414,9 @@ function renderRepartition(){
   var durT=durOf(rows);
   if(body){
     body+='<tr class="tot"><td>Total</td><td class="num">'+fmt(tot)+'</td><td class="num">100 %</td><td class="num">'+fmt(totNb)+'</td><td class="num">'+(durT!=null?fmtH(durT):"—")+'</td></tr>';
-    el("rep").innerHTML='<table><thead><tr><th>Réseau</th><th class="num">Puissance (MW)</th><th class="num">Part du parc</th><th class="num">Installations</th><th class="num">Durée moyenne</th></tr></thead><tbody>'+body+'</tbody></table>';
+    var mobRep=chartWidth("rep",880)<640;
+    var hdr=mobRep?["Réseau","MW","Part","Inst.","Durée"]:["Réseau","Puissance (MW)","Part du parc","Installations","Durée moyenne"];
+    el("rep").innerHTML='<table><thead><tr><th>'+hdr[0]+'</th><th class="num">'+hdr[1]+'</th><th class="num">'+hdr[2]+'</th><th class="num">'+hdr[3]+'</th><th class="num">'+hdr[4]+'</th></tr></thead><tbody>'+body+'</tbody></table>';
   }else{
     el("rep").innerHTML='<p class="note">Aucune donnée pour ces filtres.</p>';
   }
