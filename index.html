@@ -42,8 +42,9 @@ body.theme-tufte th.num{text-align:right}
 body.theme-tufte td{padding:5px 20px 5px 0;font-size:14.5px;border-bottom:1px solid #e6e6de;vertical-align:baseline}
 body.theme-tufte td.num{text-align:right;font-variant-numeric:tabular-nums}
 body.theme-tufte tr.tot td{border-top:1.5px solid #111;border-bottom:none;font-weight:600}
-@media (max-width:640px){body.theme-tufte th{padding-right:9px;font-size:11.5px}body.theme-tufte td{padding-right:9px;font-size:13.5px}}
+@media (max-width:640px){body.theme-tufte th{padding-right:8px;font-size:11.5px}body.theme-tufte td{padding-right:8px;font-size:13.5px}}
 body.theme-tufte td.cat{font-weight:600}
+body.theme-tufte .spk{display:block}
 body.theme-tufte .note{font-size:12px;color:#777;line-height:1.6;margin-top:9px;max-width:74ch}
 body.theme-tufte footer{margin-top:42px;font-size:11.5px;color:#777;line-height:1.65;max-width:80ch}
 body.theme-tufte svg{display:block}
@@ -400,12 +401,25 @@ function renderLede(){
 function renderRepartition(){
   var rows=filtered(state.annee),cats=activeCats(),tot=agg(rows).mw,totNb=agg(rows).nb;
   el("repTitle").textContent="Répartition par réseau — millésime "+state.annee;
+  var mobRep=chartWidth("rep",880)<640;
+  var spkW=mobRep?44:88,spkH=20,years=yearsList();
+  function spark(col,stroke){
+    var vals=[],mx=0;
+    years.forEach(function(a){var v=col?catAgg(filtered(a),col).mw:agg(filtered(a)).mw;vals.push(v);if(v>mx)mx=v});
+    if(!mx)return "—";
+    var x=function(i){return years.length>1?i*spkW/(years.length-1):spkW/2};
+    var y=function(v){return spkH-2-(spkH-4)*v/mx};
+    var pts=vals.map(function(v,i){return Math.round(x(i)*10)/10+','+Math.round(y(v)*10)/10}).join(' ');
+    var tt=years.map(function(a,i){return a+' : '+fmt(vals[i])+' MW'}).join(' · ');
+    return '<svg width="'+spkW+'" height="'+spkH+'" class="spk" role="img"><title>'+tt+'</title><polyline points="'+pts+'" fill="none" stroke="'+stroke+'" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  }
   var body="";
   cats.forEach(function(c){
     var cm=catAgg(rows,c).mw;if(cm<=0)return;
     var nb=rows.filter(function(r){return r.c===c}).reduce(function(s,r){return s+r.nb},0);
     var dur=durOf(rows.filter(function(r){return r.c===c}));
     body+='<tr><td class="cat" style="color:'+catCol(c)+'">'+CATLAB[c]+'</td>'
+      +'<td class="spk">'+spark(c,catCol(c))+'</td>'
       +'<td class="num">'+fmt(cm)+'</td>'
       +'<td class="num">'+fmt(tot>0?100*cm/tot:0)+' %</td>'
       +'<td class="num">'+fmt(nb)+'</td>'
@@ -413,10 +427,9 @@ function renderRepartition(){
   });
   var durT=durOf(rows);
   if(body){
-    body+='<tr class="tot"><td>Total</td><td class="num">'+fmt(tot)+'</td><td class="num">100 %</td><td class="num">'+fmt(totNb)+'</td><td class="num">'+(durT!=null?fmtH(durT):"—")+'</td></tr>';
-    var mobRep=chartWidth("rep",880)<640;
-    var hdr=mobRep?["Réseau","MW","Part","Inst.","Durée"]:["Réseau","Puissance (MW)","Part du parc","Installations","Durée moyenne"];
-    el("rep").innerHTML='<table><thead><tr><th>'+hdr[0]+'</th><th class="num">'+hdr[1]+'</th><th class="num">'+hdr[2]+'</th><th class="num">'+hdr[3]+'</th><th class="num">'+hdr[4]+'</th></tr></thead><tbody>'+body+'</tbody></table>';
+    body+='<tr class="tot"><td>Total</td><td class="spk">'+spark(null,INK)+'</td><td class="num">'+fmt(tot)+'</td><td class="num">100 %</td><td class="num">'+fmt(totNb)+'</td><td class="num">'+(durT!=null?fmtH(durT):"—")+'</td></tr>';
+    var hdr=mobRep?["Réseau","Tendance","MW","Part","Inst.","Durée"]:["Réseau","Tendance","Puissance (MW)","Part du parc","Installations","Durée moyenne"];
+    el("rep").innerHTML='<table><thead><tr><th>'+hdr[0]+'</th><th>'+hdr[1]+'</th><th class="num">'+hdr[2]+'</th><th class="num">'+hdr[3]+'</th><th class="num">'+hdr[4]+'</th><th class="num">'+hdr[5]+'</th></tr></thead><tbody>'+body+'</tbody></table>';
   }else{
     el("rep").innerHTML='<p class="note">Aucune donnée pour ces filtres.</p>';
   }
