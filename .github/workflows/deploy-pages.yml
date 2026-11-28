@@ -1,4 +1,4 @@
-name: Deploiement GitHub Pages
+name: Activer GitHub Pages
 
 on:
   push:
@@ -8,32 +8,42 @@ on:
 permissions:
   contents: read
   pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
+  issues: write
 
 jobs:
-  deploy:
+  activer:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: Activer Pages depuis main
+        id: activer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          REPO="${{ github.repository }}"
+          {
+            echo "# Journal activation Pages (run ${{ github.run_id }})"
+            echo
+            echo "## Etat Pages avant"
+            gh api "repos/$REPO/pages" 2>&1 || true
+            echo
+            echo "## Creation si besoin (source main, /)"
+            if ! gh api "repos/$REPO/pages" >/dev/null 2>&1; then
+              gh api "repos/$REPO/pages" \
+                -f 'source[branch]=main' -f 'source[path]=/' -f 'build_type=legacy' 2>&1 || true
+            fi
+            echo
+            echo "## Etat Pages apres"
+            gh api "repos/$REPO/pages" 2>&1 || true
+          } > /tmp/journal.md
+          cat /tmp/journal.md
+          grep -q '"status"' /tmp/journal.md
 
-      - name: Activer Pages si necessaire
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-
-      - name: Uploader l artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-
-      - name: Publier le site
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Creer une issue en cas d erreur
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --repo "${{ github.repository }}" \
+            --title "Erreur activation GitHub Pages (run ${{ github.run_id }})" \
+            --body-file /tmp/journal.md
