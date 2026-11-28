@@ -123,7 +123,7 @@ footer{font-size:11px;color:var(--faint);padding:20px 4px 6px;text-align:center;
 
   <div class="bento">
     <section class="panel hero">
-      <div class="microlab"><span>Puissance installée</span> — millésime <span id="heroYear">…</span></div>
+      <div class="microlab"><span>Puissance raccordée</span> — millésime <span id="heroYear">…</span></div>
       <div style="margin-top:10px"><span class="big" id="heroMw">—</span><span class="unit">MW</span><span id="heroDelta"></span></div>
       <div class="herosub">
         <div><b id="heroNb">—</b><span class="hl">installations</span><span class="mini" id="heroNbD"></span></div>
@@ -144,7 +144,7 @@ footer{font-size:11px;color:var(--faint);padding:20px 4px 6px;text-align:center;
     </section>
 
     <section class="panel evo">
-      <h2 id="evoTitle">Évolution pluriannuelle — puissance installée (MW) · touchez une année pour la sélectionner</h2>
+      <h2 id="evoTitle">Évolution pluriannuelle — puissance raccordée (MW) · touchez une année pour la sélectionner</h2>
       <div id="chart"></div>
       <div class="legend">
         <span><span class="dot" style="background:var(--rpt)"></span>RPT (postes RTE)</span>
@@ -167,14 +167,14 @@ footer{font-size:11px;color:var(--faint);padding:20px 4px 6px;text-align:center;
 
   <footer>
     Source : <b>ODRÉ</b> (opendata.reseaux-energies.fr) — « Registre national des installations de production et de stockage d'électricité », filière Stockage non hydraulique, millésimes 2017→2026.<br/>
-    Classement réseau : gestionnaire RTE → RPT · Enedis → RPD Enedis · autre gestionnaire → RPD autres GRD. Puissance installée = Σ puismaxinstallee · durée = énergie stockable (kWh) / puissance installée (kW), affichée dès 100 MW de parc (points &gt; 8 h écartés).<br/>
+    Classement réseau : gestionnaire RTE → RPT · Enedis → RPD Enedis · autre gestionnaire → RPD autres GRD. Puissance raccordée = raccordement en décharge (puismaxrac), à défaut en charge (puismaxraccharge), à défaut installée · durée = énergie stockable (kWh) / puissance raccordée (kW), affichée dès 100 MW de parc (points &gt; 8 h écartés).<br/>
     Synchronisation API à chaque ouverture dans un navigateur, puis toutes les 24 h.
   </footer>
 </div>
 
 <script>
 "use strict";
-var SNAPSHOT={"ts":"2026-11-27T21:51:20","mwdiv":1000,"rows":[[2017,"Occitanie","rpdE",0,1,70000],[2018,"Grand Est","rpdE",0,1,2],[2018,"Nouvelle-Aquitaine","rpdE",0,1,1],[2018,"Occitanie","rpdE",0,1,70000],[2019,"Grand Est","rpdE",0,1,2],[2019,"Nouvelle-Aquitaine","rpdE",6000,3,6002],[2019,"Occitanie","rpdE",0,1,70000],[2020,"Bourgogne-Franche-Comté","rpdE",0,1,1],[2020,"Bretagne","rpdE",0,8,7396],[2020,"Grand Est","rpdE",0,6,12000],[2020,"Hauts-de-France","rpdE",0,1,1000],[2020,"Hauts-de-France","rpt",4880,1,40000],[2020,"Normandie","rpdE",0,3,3000],[2020,"Nouvelle-Aquitaine","rpdE",7250,24,19510],[2020,"Occitanie","rpdE",0,1,70000],[2020,"Pays de la Loire","rpdE",0,5,5000],[2020,"Île-de-France","rpdE",0,1,892],[2021,"Auvergne-Rhône-Alpes","rpdE",4800,5,7152],[2021,"Auvergne-Rhône-Alpes","rpdA",10000,2,20000],[2021,"Bourgogne-Franche-Comté","rpdE",0,7,4705],[2021,"Bourgogne-Franche-Comté","rpt",24520,2,48990],[2021,"Bretagne","rpdE",0,20,17779],[2021,"Centre-Val de Loire","rpdE",0,10,8272],[2021,"Grand Est","rpdE",0,17,21306],[2021,"Grand Est","rpt",25000,1,25000],[2021,"Hauts-de-France","rpdE",1250,4,3460],[2021,"Hauts-de-France","rpt",59880,3,110000],[2021,"Normandie","rpdE",3750,8,7352],[2021,"Nouvelle-Aquitaine","rpdE",12100,34,31494],[2021,"Nouvelle-Aquitaine","rpt",2000,1,2000],[2021,"Occitanie","rpdE",0,2,70001],[2021,"Pays de la Loire","rpdE",0,17,16352],[2021,"Île-de-France","rpdE",1250,3,3142],[2022,"Auvergne-Rhône-Alpes","rpdE",32710,25,22248],[2022,"Auvergne-Rhône-Alpes","rpdA",10000,2,20000],[2022,"Bourgogne-Franche-Comté","rpdE",15038,11,7841],[2022,"Bourgogne-Franche-Comté","rpt",24520,2,48990],[2022,"Bretagne","rpdE",57304,40,39503],[2022,"Centre-Val de Loire","rpdE",25966,20,16578],[2022,"Grand Est","rpdE",63130,32,33066],[2022,"Grand Est","rpt",25000,1,25000],[2022,"Hauts-de-France","rpdE",15038,11,8948],[2022,"Hauts-de-France","rpt",59880,3,110000],[2022,"Normandie","rpdE",33304,23,17544],[2022,"Nouvelle-Aquitaine","rpdE",62676,38,759053],[2022,"Nouvelle-Aquitaine","rpdA",1250,1,0],[2022,"Nouvelle-Aquitaine","rpt",2000,1,2000],[2022,"Occitanie","rpdE",17822,12,75490],[2022,"Occitanie","rpt",29500,2,23984],[2022,"Pays de la Loire","rpdE",50758,37,755804],[2022,"Provence-Alpes-Côte d'Azur","rpdE",1250,1,784],[2022,"Île-de-France","rpdE",3750,4,3926],[2023,"Auvergne-Rhône-Alpes","rpdE",63542,45,41273],[2023,"Auvergne-Rhône-Alpes","rpdA",1239,1,1788],[2023,"Auvergne-Rhône-Alpes","rpdA",10000,2,20000],[2023,"Bourgogne-Franche-Comté","rpdE",26610,20,16916],[2023,"Bourgogne-Franche-Comté","rpt",24520,2,48990],[2023,"Bretagne","rpdE",69660,48,47991],[2023,"Centre-Val de Loire","rpdE",54726,39,40436],[2023,"Corse","rpdA",5600,1,0],[2023,"Grand Est","rpdE",80630,45,44831],[2023,"Grand Est","rpt",25000,1,25000],[2023,"Guadeloupe","rpdA",5000,1,0],[2023,"Hauts-de-France","rpdE",20360,15,12084],[2023,"Hauts-de-France","rpt",59880,3,110000],[2023,"La Réunion","rpdA",10600,2,0],[2023,"Martinique","rpdA",12000,1,0],[2023,"Normandie","rpdE",37376,26,19896],[2023,"Normandie","rpt",24400,2,24450],[2023,"Nouvelle-Aquitaine","rpdE",62354,38,36280],[2023,"Nouvelle-Aquitaine","rpt",117000,3,131000],[2023,"Occitanie","rpdE",23428,17,79523],[2023,"Occitanie","rpt",29500,2,23984],[2023,"Pays de la Loire","rpdE",71326,55,46142],[2023,"Provence-Alpes-Côte d'Azur","rpdE",1250,1,784],[2023,"Provence-Alpes-Côte d'Azur","rpt",13200,2,31400],[2023,"Île-de-France","rpdE",13750,11,9414],[2023,"Île-de-France","rpt",62520,2,62520],[2024,"Auvergne-Rhône-Alpes","rpdA",4700,1,9800],[2024,"Auvergne-Rhône-Alpes","rpdE",82976,58,52254],[2024,"Auvergne-Rhône-Alpes","rpdA",4739,2,9188],[2024,"Auvergne-Rhône-Alpes","rpdA",15000,4,34100],[2024,"Bourgogne-Franche-Comté","rpdE",38780,29,29474],[2024,"Bourgogne-Franche-Comté","rpt",24520,2,48990],[2024,"Bretagne","rpdE",87859,59,58639],[2024,"Centre-Val de Loire","rpdE",58662,45,39979],[2024,"Corse","rpdA",5600,1,0],[2024,"Grand Est","rpdE",82448,65,62738],[2024,"Grand Est","rpt",75000,4,75000],[2024,"Guadeloupe","rpdA",5000,1,0],[2024,"Hauts-de-France","rpdE",29162,23,26954],[2024,"Hauts-de-France","rpt",67080,4,118700],[2024,"La Réunion","rpdA",10600,2,0],[2024,"Martinique","rpdA",12000,1,0],[2024,"Normandie","rpdE",56417,40,42815],[2024,"Normandie","rpt",24400,2,24450],[2024,"Nouvelle-Aquitaine","rpdE",56042,39,42916],[2024,"Nouvelle-Aquitaine","rpt",117000,3,131000],[2024,"Occitanie","rpdE",35773,26,94022],[2024,"Occitanie","rpt",29500,2,23984],[2024,"Pays de la Loire","rpdE",84850,61,53156],[2024,"Provence-Alpes-Côte d'Azur","rpdE",1250,1,784],[2024,"Provence-Alpes-Côte d'Azur","rpt",13200,2,31400],[2024,"Île-de-France","rpdE",21158,17,14795],[2024,"Île-de-France","rpt",62520,2,62520],[2025,"Auvergne-Rhône-Alpes","rpdA",4700,1,9800],[2025,"Auvergne-Rhône-Alpes","rpdE",131268,89,197556],[2025,"Auvergne-Rhône-Alpes","rpdA",4739,2,9188],[2025,"Auvergne-Rhône-Alpes","rpdA",5000,2,14100],[2025,"Bourgogne-Franche-Comté","rpdE",54806,42,61955],[2025,"Bourgogne-Franche-Comté","rpt",24520,2,48990],[2025,"Bretagne","rpdE",163183,119,185501],[2025,"Centre-Val de Loire","rpdE",85808,63,75420],[2025,"Grand Est","rpdE",144927,102,152938],[2025,"Grand Est","rpt",75000,4,75000],[2025,"Hauts-de-France","rpdE",54844,41,70181],[2025,"Hauts-de-France","rpt",67080,4,82700],[2025,"Normandie","rpdE",81197,60,91415],[2025,"Normandie","rpt",24400,2,24500],[2025,"Nouvelle-Aquitaine","rpdE",90151,52,81383],[2025,"Nouvelle-Aquitaine","rpt",117000,3,131000],[2025,"Occitanie","rpdE",43369,29,98882],[2025,"Occitanie","rpt",28000,2,23984],[2025,"Pays de la Loire","rpdE",111898,83,98950],[2025,"Pays de la Loire","rpt",100000,1,100000],[2025,"Provence-Alpes-Côte d'Azur","rpdE",1250,1,784],[2025,"Provence-Alpes-Côte d'Azur","rpt",13200,2,31400],[2025,"Île-de-France","rpdE",33316,27,34065],[2025,"Île-de-France","rpt",62520,2,62520],[2026,"Auvergne-Rhône-Alpes","rpdA",4700,1,9800],[2026,"Auvergne-Rhône-Alpes","rpdE",166365,113,259313],[2026,"Auvergne-Rhône-Alpes","rpdA",4739,2,0],[2026,"Auvergne-Rhône-Alpes","rpdA",5000,2,14100],[2026,"Bourgogne-Franche-Comté","rpdE",81081,58,108624],[2026,"Bourgogne-Franche-Comté","rpt",24520,2,48990],[2026,"Bretagne","rpdE",197545,150,257765],[2026,"Bretagne","rpt",82500,1,160000],[2026,"Centre-Val de Loire","rpdE",105383,79,112767],[2026,"Corse","rpdA",4898,1,0],[2026,"Grand Est","rpdE",176585,134,236268],[2026,"Grand Est","rpt",380000,6,685000],[2026,"Guadeloupe","rpdA",5000,1,0],[2026,"Guyane","rpdA",10358,2,0],[2026,"Hauts-de-France","rpdE",72162,52,96251],[2026,"Hauts-de-France","rpt",220730,5,202700],[2026,"La Réunion","rpdA",9898,2,0],[2026,"Martinique","rpdA",12000,1,0],[2026,"Normandie","rpdE",101542,76,128732],[2026,"Nouvelle-Aquitaine","rpdE",163530,60,155553],[2026,"Nouvelle-Aquitaine","rpt",117000,3,131000],[2026,"Nouvelle-Aquitaine","rpdA",5000,3,0],[2026,"Occitanie","rpdE",62291,35,118045],[2026,"Occitanie","rpt",28000,2,23984],[2026,"Pays de la Loire","rpdE",169607,99,212207],[2026,"Pays de la Loire","rpt",99973,1,192200],[2026,"Provence-Alpes-Côte d'Azur","rpdE",2589,3,3439],[2026,"Provence-Alpes-Côte d'Azur","rpt",13200,2,31400],[2026,"Île-de-France","rpdE",55492,33,96465],[2026,"Île-de-France","rpt",62520,2,62520]]};
+var SNAPSHOT={"ts":"2026-11-28T12:15:00","mwdiv":1000,"rows":[[2017,"Occitanie","rpdE",990.0,1,0.0],[2018,"Grand Est","rpdE",14000.0,1,2.0],[2018,"Nouvelle-Aquitaine","rpdE",1000.0,1,1.0],[2018,"Occitanie","rpdE",990.0,1,0.0],[2019,"Grand Est","rpdE",14000.0,1,2.0],[2019,"Nouvelle-Aquitaine","rpdE",8100.0,3,6002.0],[2019,"Occitanie","rpdE",990.0,1,0.0],[2020,"Bourgogne-Franche-Comté","rpdE",1250.0,1,1.0],[2020,"Bretagne","rpdE",10644.0,8,7396.0],[2020,"Grand Est","rpdE",23107.0,6,12000.0],[2020,"Hauts-de-France","rpdE",1250.0,1,1000.0],[2020,"Normandie","rpdE",3750.0,3,3000.0],[2020,"Nouvelle-Aquitaine","rpdE",33050.0,24,19510.0],[2020,"Occitanie","rpdE",1000.0,1,0.0],[2020,"Pays de la Loire","rpdE",6572.0,5,5000.0],[2020,"Île-de-France","rpdE",1250.0,1,892.0],[2020,"Hauts-de-France","rpt",4880.0,1,0.0],[2021,"Auvergne-Rhône-Alpes","rpdA",10000.0,2,20000.0],[2021,"Auvergne-Rhône-Alpes","rpdE",8550.0,5,7152.0],[2021,"Bourgogne-Franche-Comté","rpdE",8750.0,7,4705.0],[2021,"Bretagne","rpdE",25644.0,20,17779.0],[2021,"Centre-Val de Loire","rpdE",12500.0,10,8272.0],[2021,"Grand Est","rpdE",37179.0,17,21306.0],[2021,"Hauts-de-France","rpdE",5000.0,4,3460.0],[2021,"Normandie","rpdE",10000.0,8,7352.0],[2021,"Nouvelle-Aquitaine","rpdE",46700.0,34,31494.0],[2021,"Occitanie","rpdE",2250.0,2,1.0],[2021,"Pays de la Loire","rpdE",21422.0,17,16352.0],[2021,"Île-de-France","rpdE",3750.0,3,3142.0],[2021,"Bourgogne-Franche-Comté","rpt",24520.0,2,48990.0],[2021,"Grand Est","rpt",25000.0,1,25000.0],[2021,"Hauts-de-France","rpt",59880.0,3,70000.0],[2021,"Nouvelle-Aquitaine","rpt",2000.0,1,2000.0],[2022,"Auvergne-Rhône-Alpes","rpdA",10000.0,2,20000.0],[2022,"Nouvelle-Aquitaine","rpdA",1250.0,1,0.0],[2022,"Auvergne-Rhône-Alpes","rpdE",32350.0,25,22248.0],[2022,"Bourgogne-Franche-Comté","rpdE",13750.0,11,7841.0],[2022,"Bretagne","rpdE",56300.0,40,39503.0],[2022,"Centre-Val de Loire","rpdE",25000.0,20,16578.0],[2022,"Grand Est","rpdE",56380.0,32,33066.0],[2022,"Hauts-de-France","rpdE",13750.0,11,8948.0],[2022,"Normandie","rpdE",31050.0,23,17544.0],[2022,"Nouvelle-Aquitaine","rpdE",52010.0,38,34497.0],[2022,"Occitanie","rpdE",15890.0,12,5490.0],[2022,"Pays de la Loire","rpdE",46250.0,37,31248.0],[2022,"Provence-Alpes-Côte d'Azur","rpdE",1250.0,1,784.0],[2022,"Île-de-France","rpdE",5000.0,4,3926.0],[2022,"Bourgogne-Franche-Comté","rpt",24520.0,2,48990.0],[2022,"Grand Est","rpt",25000.0,1,25000.0],[2022,"Hauts-de-France","rpt",59880.0,3,70000.0],[2022,"Nouvelle-Aquitaine","rpt",2000.0,1,2000.0],[2022,"Occitanie","rpt",29500.0,2,23984.0],[2023,"Auvergne-Rhône-Alpes","rpdA",11239.0,3,21788.0],[2023,"Corse","rpdA",5600.0,1,0.0],[2023,"Guadeloupe","rpdA",5000.0,1,0.0],[2023,"La Réunion","rpdA",10600.0,2,0.0],[2023,"Martinique","rpdA",12000.0,1,0.0],[2023,"Auvergne-Rhône-Alpes","rpdE",59650.0,45,41272.8],[2023,"Bourgogne-Franche-Comté","rpdE",25000.0,20,16915.6],[2023,"Bretagne","rpdE",67750.0,48,47991.0],[2023,"Centre-Val de Loire","rpdE",53250.0,39,40436.0],[2023,"Grand Est","rpdE",60630.0,45,44831.4],[2023,"Hauts-de-France","rpdE",18750.0,15,12084.0],[2023,"Normandie","rpdE",34800.0,26,19896.0],[2023,"Nouvelle-Aquitaine","rpdE",51850.0,38,36280.0],[2023,"Occitanie","rpdE",22140.0,17,9522.8],[2023,"Pays de la Loire","rpdE",68750.0,55,46142.0],[2023,"Provence-Alpes-Côte d'Azur","rpdE",1250.0,1,784.0],[2023,"Île-de-France","rpdE",13750.0,11,9414.0],[2023,"Bourgogne-Franche-Comté","rpt",24520.0,2,48990.0],[2023,"Grand Est","rpt",25000.0,1,25000.0],[2023,"Hauts-de-France","rpt",59880.0,3,70000.0],[2023,"Normandie","rpt",24400.0,2,24450.0],[2023,"Nouvelle-Aquitaine","rpt",117000.0,3,131000.0],[2023,"Occitanie","rpt",29500.0,2,23984.0],[2023,"Provence-Alpes-Côte d'Azur","rpt",13200.0,2,31400.0],[2023,"Île-de-France","rpt",62520.0,2,62520.0],[2024,"Auvergne-Rhône-Alpes","rpdA",24439.0,7,53088.0],[2024,"Corse","rpdA",5600.0,1,0.0],[2024,"Guadeloupe","rpdA",5000.0,1,0.0],[2024,"La Réunion","rpdA",10600.0,2,0.0],[2024,"Martinique","rpdA",12000.0,1,0.0],[2024,"Auvergne-Rhône-Alpes","rpdE",75808.0,58,52254.0],[2024,"Bourgogne-Franche-Comté","rpdE",35882.0,29,29473.6],[2024,"Bretagne","rpdE",81116.0,59,58638.8],[2024,"Centre-Val de Loire","rpdE",55974.0,45,39978.6],[2024,"Grand Est","rpdE",80698.0,65,62738.2],[2024,"Hauts-de-France","rpdE",28452.0,23,26954.4],[2024,"Normandie","rpdE",53233.0,40,42815.2],[2024,"Nouvelle-Aquitaine","rpdE",55136.0,39,42916.0],[2024,"Occitanie","rpdE",33077.0,26,24022.2],[2024,"Pays de la Loire","rpdE",78410.0,61,53155.8],[2024,"Provence-Alpes-Côte d'Azur","rpdE",1250.0,1,784.0],[2024,"Île-de-France","rpdE",21158.0,17,14794.8],[2024,"Bourgogne-Franche-Comté","rpt",24520.0,2,48990.0],[2024,"Grand Est","rpt",75000.0,4,75000.0],[2024,"Hauts-de-France","rpt",67080.0,4,78700.0],[2024,"Normandie","rpt",24400.0,2,24450.0],[2024,"Nouvelle-Aquitaine","rpt",117000.0,3,131000.0],[2024,"Occitanie","rpt",29500.0,2,23984.0],[2024,"Provence-Alpes-Côte d'Azur","rpt",13200.0,2,31400.0],[2024,"Île-de-France","rpt",62520.0,2,62520.0],[2025,"Auvergne-Rhône-Alpes","rpdA",14439.0,5,33088.0],[2025,"Auvergne-Rhône-Alpes","rpdE",120558.0,89,117556.0],[2025,"Bourgogne-Franche-Comté","rpdE",51908.0,42,61954.6],[2025,"Bretagne","rpdE",156037.0,119,185501.2],[2025,"Centre-Val de Loire","rpdE",86410.0,63,75419.8],[2025,"Grand Est","rpdE",130457.0,102,152937.8],[2025,"Hauts-de-France","rpdE",52884.0,41,70181.2],[2025,"Normandie","rpdE",78013.0,60,91415.2],[2025,"Nouvelle-Aquitaine","rpdE",79245.0,52,81382.8],[2025,"Occitanie","rpdE",40193.0,29,28882.2],[2025,"Pays de la Loire","rpdE",105436.0,83,98949.8],[2025,"Provence-Alpes-Côte d'Azur","rpdE",1250.0,1,784.0],[2025,"Île-de-France","rpdE",33316.0,27,34065.2],[2025,"Bourgogne-Franche-Comté","rpt",24520.0,2,48990.0],[2025,"Grand Est","rpt",75000.0,4,75000.0],[2025,"Hauts-de-France","rpt",67080.0,4,82700.0],[2025,"Normandie","rpt",24400.0,2,24500.0],[2025,"Nouvelle-Aquitaine","rpt",117000.0,3,131000.0],[2025,"Occitanie","rpt",28000.0,2,23984.0],[2025,"Pays de la Loire","rpt",100000.0,1,100000.0],[2025,"Provence-Alpes-Côte d'Azur","rpt",13200.0,2,31400.0],[2025,"Île-de-France","rpt",62520.0,2,62520.0],[2026,"Auvergne-Rhône-Alpes","rpdA",14439.0,5,23900.0],[2026,"Corse","rpdA",4898.0,1,0.0],[2026,"Guadeloupe","rpdA",5000.0,1,0.0],[2026,"Guyane","rpdA",10358.0,2,0.0],[2026,"La Réunion","rpdA",9898.0,2,0.0],[2026,"Martinique","rpdA",12000.0,1,0.0],[2026,"Nouvelle-Aquitaine","rpdA",5000.0,3,0.0],[2026,"Auvergne-Rhône-Alpes","rpdE",154055.0,113,179313.2],[2026,"Bourgogne-Franche-Comté","rpdE",77156.0,58,108623.6],[2026,"Bretagne","rpdE",194446.0,150,257764.8],[2026,"Centre-Val de Loire","rpdE",105904.0,79,112766.6],[2026,"Grand Est","rpdE",171825.0,134,236267.8],[2026,"Hauts-de-France","rpdE",71851.0,52,96251.2],[2026,"Normandie","rpdE",98358.0,76,128732.0],[2026,"Nouvelle-Aquitaine","rpdE",101384.0,60,155552.8],[2026,"Occitanie","rpdE",57130.0,35,48045.2],[2026,"Pays de la Loire","rpdE",161876.0,99,212206.6],[2026,"Provence-Alpes-Côte d'Azur","rpdE",2589.0,3,3439.0],[2026,"Île-de-France","rpdE",55492.0,33,96465.2],[2026,"Bourgogne-Franche-Comté","rpt",24520.0,2,48990.0],[2026,"Bretagne","rpt",82500.0,1,160000.0],[2026,"Grand Est","rpt",380000.0,6,685000.0],[2026,"Hauts-de-France","rpt",187080.0,5,202700.0],[2026,"Nouvelle-Aquitaine","rpt",117000.0,3,131000.0],[2026,"Occitanie","rpt",28000.0,2,23984.0],[2026,"Pays de la Loire","rpt",96100.0,1,192200.0],[2026,"Provence-Alpes-Côte d'Azur","rpt",13200.0,2,31400.0],[2026,"Île-de-France","rpt",62520.0,2,62520.0]]};
 var BASE="https://odre.opendatasoft.com/api/v2/catalog/datasets";
 var DS_RE=/^registre-national-installation-production-stockage-electricite-agrege(-3112(\d\d))?$/;
 var LS="odre-stockage-parc-v3";
@@ -188,7 +188,7 @@ function fmt(n){return new Intl.NumberFormat("fr-FR").format(Math.round(n))}
 function fmt1(n){return new Intl.NumberFormat("fr-FR",{maximumFractionDigits:1}).format(n)}
 function fmtH(x){return fmt1(x)+" h"}
 function catOf(g){g=(g||"").toLowerCase();if(g.indexOf("rte")>=0)return "rpt";if(g.indexOf("enedis")>=0)return "rpdE";return "rpdA"}
-function useSnapshot(){ROWS=SNAPSHOT.rows.map(function(r){return {a:r[0],r:r[1],c:r[2],pwi:r[3],nb:r[4],en:r[5]}});MWDIV=SNAPSHOT.mwdiv||1000;MODE="snapshot"}
+function useSnapshot(){ROWS=SNAPSHOT.rows.map(function(r){return {a:r[0],r:r[1],c:r[2],pw:r[3],nb:r[4],en:r[5]}});MWDIV=SNAPSHOT.mwdiv||1000;MODE="snapshot"}
 
 async function api(url){
   var r=await fetch(url,{headers:{Accept:"application/json"}});
@@ -203,14 +203,21 @@ async function loadLive(){
   var reqs=ids.map(function(id){
     var m=DS_RE.exec(id);
     var y=m[2]?2000+parseInt(m[2],10):curYear;
-    var u=BASE+"/"+id+"/records?where="+encodeURIComponent('filiere="Stockage non hydraulique" AND technologie="Batterie"')
-      +"&select="+encodeURIComponent("region as region,gestionnaire as gest,sum(puismaxinstallee) as pwi,sum(nbinstallations) as nb,sum(energiestockable) as en")
-      +"&group_by="+encodeURIComponent("region,gestionnaire")+"&limit=10000";
-    return api(u).then(function(j){
-      return (j.records||[]).map(function(rec){
-        var f=rec.record.fields;
-        return {a:y,r:(f.region||"Non renseignée").trim(),c:catOf(f.gest),pwi:Number(f.pwi)||0,nb:Number(f.nb)||0,en:Number(f.en)||0};
+    var u=BASE+"/"+id+"/exports/json?where="+encodeURIComponent('filiere="Stockage non hydraulique" AND technologie="Batterie"')
+      +"&select="+encodeURIComponent("region,gestionnaire,puismaxrac,puismaxraccharge,puismaxinstallee,energiestockable,nbinstallations");
+    return api(u).then(function(list){
+      var agg={},rows=[];
+      (Array.isArray(list)?list:[]).forEach(function(f){
+        var rac=Number(f.puismaxrac)||0,rc=Number(f.puismaxraccharge)||0,inst=Number(f.puismaxinstallee)||0;
+        var p=rac>0?rac:(rc>0?rc:inst);
+        var en=Number(f.energiestockable)||0;
+        var keep=p>0&&en>0&&en/p<=DUR_MAX_H;
+        var reg=(f.region||"Non renseignée").trim(),c=catOf(f.gestionnaire);
+        var a=agg[reg+"|"+c]||(agg[reg+"|"+c]={a:y,r:reg,c:c,pw:0,nb:0,en:0});
+        a.pw+=p;a.nb+=Number(f.nbinstallations)||1;a.en+=keep?en:0;
       });
+      Object.keys(agg).forEach(function(k){rows.push(agg[k])});
+      return rows;
     }).catch(function(){return []});
   });
   var packs=await Promise.all(reqs);
@@ -223,7 +230,7 @@ function filtered(a){
   return ROWS.filter(function(r){return r.a===a&&state.cats[r.c]});
 }
 function agg(rows){
-  return {mw:rows.reduce(function(s,r){return s+r.pwi},0)/MWDIV,nb:rows.reduce(function(s,r){return s+r.nb},0)};
+  return {mw:rows.reduce(function(s,r){return s+r.pw},0)/MWDIV,nb:rows.reduce(function(s,r){return s+r.nb},0)};
 }
 function catAgg(rows,cat){return agg(rows.filter(function(r){return r.c===cat}))}
 function yearsList(){
@@ -260,8 +267,8 @@ function renderHero(){
   document.getElementById("heroNb").textContent=fmt(cur.nb);
   var dn=prev?cur.nb-prev.nb:0;
   document.getElementById("heroNbD").innerHTML=prev?'<span class="mini" style="color:'+(dn>0?"var(--good)":dn<0?"var(--bad)":"var(--faint)")+'">'+(dn>0?"▲":"▼")+" "+fmt(Math.abs(dn))+'</span>':"&nbsp;";
-  var rows=filtered(state.annee).filter(function(r){return r.pwi>0&&r.en>0&&r.en/r.pwi<=DUR_MAX_H}),pw=0,en=0;
-  rows.forEach(function(r){pw+=r.pwi;en+=r.en});
+  var rows=filtered(state.annee).filter(function(r){return r.pw>0&&r.en>0&&r.en/r.pw<=DUR_MAX_H}),pw=0,en=0;
+  rows.forEach(function(r){pw+=r.pw;en+=r.en});
   document.getElementById("heroDur").textContent=(pw/MWDIV)>=DUR_MIN_MW?fmtH(en/pw):"—";
   var rpdE=catAgg(rows,"rpdE").mw;
   document.getElementById("heroPart").textContent=cur.mw>0?fmt(100*rpdE/cur.mw)+" %":"—";
@@ -274,7 +281,7 @@ function renderHero(){
   });
   document.getElementById("heroSplit").innerHTML=segs||'<i style="width:100%;background:#18253a"></i>';
   document.getElementById("heroCats").innerHTML=labels;
-  document.getElementById("metricNote").innerHTML="Puissance installée = Σ puismaxinstallee, seule colonne de puissance renseignée pour 100 % des installations (les colonnes raccordées du registre sont partiellement vides et incohérentes entre elles). Technologie : batteries uniquement. Durée = énergie stockable / puissance installée, affichée dès que le parc atteint "+DUR_MIN_MW+" MW.";
+  document.getElementById("metricNote").innerHTML="Puissance raccordée = puissance de raccordement en décharge (puismaxrac), à défaut en charge (puismaxraccharge), à défaut installée en dernier recours : la capacité réelle au point de livraison, plutôt qu'une puissance installée parfois surestimée. Technologie : batteries uniquement. Durée = énergie stockable / puissance raccordée, affichée dès que le parc atteint "+DUR_MIN_MW+" MW ; les énergies manifestement aberrantes (&gt; "+DUR_MAX_H+" h) sont écartées.";
 }
 
 function renderDonut(){
@@ -347,9 +354,9 @@ function renderChart(){
 
 function durSeries(cat){
   return yearsList().map(function(a){
-    var rows=filtered(a).filter(function(r){return r.c===cat&&r.pwi>0&&r.en>0&&r.en/r.pwi<=DUR_MAX_H});
+    var rows=filtered(a).filter(function(r){return r.c===cat&&r.pw>0&&r.en>0&&r.en/r.pw<=DUR_MAX_H});
     var pw=0,en=0;
-    rows.forEach(function(r){pw+=r.pwi;en+=r.en});
+    rows.forEach(function(r){pw+=r.pw;en+=r.en});
     return {a:a,h:(pw/MWDIV)>=DUR_MIN_MW?en/pw:null};
   });
 }
@@ -388,23 +395,23 @@ function renderDuration(){
   });
   s+='</svg>';
   document.getElementById("durChart").innerHTML=s;
-  var rows=filtered(state.annee).filter(function(r){return r.pwi>0&&r.en>0&&r.en/r.pwi<=DUR_MAX_H}),pw=0,en=0;
-  rows.forEach(function(r){pw+=r.pwi;en+=r.en});
+  var rows=filtered(state.annee).filter(function(r){return r.pw>0&&r.en>0&&r.en/r.pw<=DUR_MAX_H}),pw=0,en=0;
+  rows.forEach(function(r){pw+=r.pw;en+=r.en});
   var ok=(pw/MWDIV)>=DUR_MIN_MW;
   var tot=ok?en/pw*scale:null;
   var parts=ok?cats.map(function(c){
-    var cp=0,ce=0;rows.forEach(function(r){if(r.c===c){cp+=r.pwi;ce+=r.en}});
+    var cp=0,ce=0;rows.forEach(function(r){if(r.c===c){cp+=r.pw;ce+=r.en}});
     return (cp/MWDIV)>=DUR_MIN_MW&&(ce/cp*scale)<=DUR_MAX_H?'<span><span class="dot" style="background:'+CATCOL[c]+'"></span>'+CATLAB[c]+' <b>'+fmtH(ce/cp*scale)+'</b></span>':null;
   }).filter(Boolean):[];
   document.getElementById("durStats").innerHTML=ok?
     "Durée moyenne pondérée "+state.annee+" (catégories sélectionnées) : <b>"+fmtH(tot)+"</b>"+(parts.length?" · "+parts.join(" · "):"")+
-    "<br/>Calcul : énergie stockable (kWh) / puissance installée (kW). Pour la fiabilité, les points ne sont tracés qu'à partir de "+DUR_MIN_MW+" MW de parc et les agrégats de durée manifestement aberrante (> "+DUR_MAX_H+" h) sont écartés."
+    "<br/>Calcul : énergie stockable (kWh) / puissance raccordée (kW). Pour la fiabilité, les points ne sont tracés qu'à partir de "+DUR_MIN_MW+" MW de parc et les énergies manifestement aberrantes (> "+DUR_MAX_H+" h par installation) sont écartées."
     :"Durée non calculable pour "+state.annee+" : parc inférieur à "+DUR_MIN_MW+" MW ou énergie stockable trop peu renseignée dans le registre pour cette année.";
 }
 
 function renderRegions(){
   var byReg={};
-  var mfield="pwi";
+  var mfield="pw";
   filtered(state.annee).forEach(function(r){byReg[r.r]=(byReg[r.r]||0)+r[mfield]});
   var list=Object.keys(byReg).map(function(r){return [r,byReg[r]/MWDIV]}).sort(function(a,b){return b[1]-a[1]}).slice(0,7);
   document.getElementById("regionsTitle").textContent="Top régions "+state.annee+" (MW)";
