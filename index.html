@@ -31,7 +31,6 @@ body.theme-tufte .cbtn{font:inherit;font-size:13.5px;color:#a8a8a0;background:no
 body.theme-tufte .cbtn.on{color:var(--c);border-bottom-color:var(--c)}
 body.theme-tufte .ybtn:focus-visible,body.theme-tufte .cbtn:focus-visible{outline:2px solid #111;outline-offset:2px}
 body.theme-dark .chip:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-body.theme-tufte .spk-inline{vertical-align:-2px;margin-left:3px}
 body.theme-tufte .fresh{font-size:12.5px;color:#777;font-style:italic}
 body.theme-tufte section{margin-top:38px;display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:44px;align-items:start}
 @media (max-width:900px){body.theme-tufte section{display:block}}
@@ -401,14 +400,6 @@ function renderLede(){
   var rows=filtered(state.annee);
   var dur=durOf(rows);
   var rpdE=catAgg(rows,"rpdE").mw;
-  var shares=years.map(function(a){var r=filtered(a);var t=agg(r).mw;return t>0?100*catAgg(r,"rpdE").mw/t:0});
-  var spk='';
-  if(shares.some(function(v){return v>0})){
-    var sw=64,sh=14,nn=years.length;
-    var pts=shares.map(function(v,i){return Math.round(i*sw/(nn-1)*10)/10+','+Math.round((sh-2-(sh-4)*v/100)*10)/10}).join(' ');
-    var tt=years.map(function(a,i){return a+' : '+fmt1(shares[i])+' %'}).join(' · ');
-    spk=' <svg class="spk-inline" width="'+sw+'" height="'+sh+'" role="img"><title>Part RPD Enedis au fil des millésimes — '+tt+'</title><polyline points="'+pts+'" fill="none" stroke="'+catCol("rpdE")+'" stroke-width="1.4"/></svg>';
-  }
   var d=prev?cur.mw-prev.mw:0;
   var delta=prev
     ?' ('+(d>=0?"+":"\u2212")+fmt(Math.abs(d))+' MW vs '+prevA+')'
@@ -416,7 +407,7 @@ function renderLede(){
   var s='En <b>'+state.annee+'</b>, <span class="bignum">'+fmt(cur.mw)+'</span> MW de batteries sont raccordés aux réseaux français'+delta+'. '
     +fmt(cur.nb)+' installations'
     +(dur!=null?', <b>'+fmtH(dur)+'</b> de stockage moyen':'')
-    +(cur.mw>0?', dont '+fmt(100*rpdE/cur.mw)+' % relève du <b>RPD Enedis</b>'+spk:'')
+    +(cur.mw>0?', dont '+fmt(100*rpdE/cur.mw)+' % relève du <b>RPD Enedis</b>':'')
     +'.';
   var fresh=MODE==="live"?"":' <span class="fresh">(photo des données ODRÉ du '+new Date(SNAPSHOT.ts).toLocaleDateString("fr-FR")+')</span>';
   el("lede").innerHTML=s+fresh;
