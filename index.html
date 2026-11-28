@@ -1104,3 +1104,80 @@ function renderDurationDark(){
   var rows=filtered(state.annee).filter(function(r){return r.pw>0&&r.en>0&&r.en/r.pw<=DUR_MAX_H}),pw=0,en=0;
   rows.forEach(function(r){pw+=r.pw;en+=r.en});
   var ok=(pw/MWDIV)>=DUR_MIN_MW;
+  var tot=ok?en/pw*scale:null;
+  var parts=ok?cats.map(function(c){
+    var cp=0,ce=0;rows.forEach(function(r){if(r.c===c){cp+=r.pw;ce+=r.en}});
+    return (cp/MWDIV)>=DUR_MIN_MW&&(ce/cp*scale)<=DUR_MAX_H?'<span><span class="dot" style="background:'+catCol(c)+'"></span>'+CATLAB[c]+' <b>'+fmtH(ce/cp*scale)+'</b></span>':null;
+  }).filter(Boolean):[];
+  el("durStats").innerHTML=ok?
+    "Durée moyenne pondérée "+state.annee+" (catégories sélectionnées) : <b>"+fmtH(tot)+"</b>"+(parts.length?" · "+parts.join(" · "):"")+
+    "<br/>Calcul : énergie stockable (kWh) / puissance raccordée (kW). Pour la fiabilité, les points ne sont tracés qu'à partir de "+DUR_MIN_MW+" MW de parc et les énergies manifestement aberrantes (> "+DUR_MAX_H+" h par installation) sont écartées."
+    :"Durée non calculable pour "+state.annee+" : parc inférieur à "+DUR_MIN_MW+" MW ou énergie stockable trop peu renseignée dans le registre pour cette année.";
+}
+
+function renderRegionsDark(){
+  var byReg={};
+  var mfield="pw";
+  filtered(state.annee).forEach(function(r){byReg[r.r]=(byReg[r.r]||0)+r[mfield]});
+  var list=Object.keys(byReg).map(function(r){return [r,byReg[r]/MWDIV]}).sort(function(a,b){return b[1]-a[1]}).slice(0,7);
+  el("regionsTitle").textContent="Top régions "+state.annee+" (MW)";
+  el("regions").innerHTML=list.length?list.map(function(d){
+    return '<div class="hbar"><span>'+d[0]+'</span><span class="track"><i style="width:'+(100*d[1]/list[0][1])+'%"></i></span><b>'+fmt(d[1])+'</b></div>';
+  }).join(""):'<div class="note">Aucune donnée pour ces filtres.</div>';
+}
+
+/* ============ Commun ============ */
+function renderMeta(){
+  var b=el("srcBadge");
+  if(theme==="dark"){
+    if(MODE==="live"){b.className="srcbadge src-live";b.textContent="Données ODRÉ synchronisées"}
+    else{b.className="srcbadge src-snap";b.textContent="Photo ODRÉ du "+new Date(SNAPSHOT.ts).toLocaleDateString("fr-FR")}
+  }else{
+    b.className="";b.textContent=(MODE==="live"?"Données ODRÉ synchronisées":"Photo des données réelles ODRÉ du "+new Date(SNAPSHOT.ts).toLocaleDateString("fr-FR"));
+  }
+  el("lastUpdate").textContent=(MODE==="live"?"MàJ : ":"données au ")+(MODE==="live"?new Date().toLocaleString("fr-FR"):new Date(SNAPSHOT.ts).toLocaleString("fr-FR"));
+}
+function render(){
+  if(!ROWS.length)return;
+  renderFilters();
+  setView();
+  if(theme==="dark"){renderHero();renderDonut();renderChart();renderDurationDark();renderRegionsDark()}
+  else{renderLede();renderMultiples();renderRepartition();renderEvo();renderDuration();renderRegions()}
+  renderMeta();
+}
+function applyCompact(){
+  var inner=window.innerWidth||0,scr=(window.screen&&window.screen.width)||0;
+  var scaled=scr>0&&scr<760&&inner>scr*1.15;
+  var app=el("app");
+  if(app)app.style.zoom=scaled?String(+(inner/scr).toFixed(3)):"";
+}
+function refresh(){
+  var btn=el("refreshBtn");btn.disabled=true;
+  loadLive().then(function(rows){
+    ROWS=rows;MWDIV=1000;MODE="live";
+    try{localStorage.setItem(LS,JSON.stringify({ts:Date.now(),rows:rows}))}catch(e){}
+    el("banner").className="banner";
+    render();
+  }).catch(function(){
+    var used=false;
+    try{
+      var c=JSON.parse(localStorage.getItem(LS)||"null");
+      if(c&&c.rows&&c.rows.length&&c.ts>Date.parse(SNAPSHOT.ts)){ROWS=c.rows;MWDIV=1000;MODE="cache";used=true;}
+    }catch(e){}
+    if(!used)useSnapshot();
+    el("banner").className="banner info";
+    el("banner").innerHTML="Aperçu : la synchronisation directe avec l'API ODRÉ est bloquée dans ce contexte. Les chiffres ci-dessous sont la <b>photo des données réelles ODRÉ</b> du "+new Date(SNAPSHOT.ts).toLocaleDateString("fr-FR")+". Ouvrez ce fichier dans un navigateur : il se synchronise automatiquement.";
+    render();
+  }).then(function(){btn.disabled=false});
+}
+try{theme=localStorage.getItem("bess-theme")||"tufte"}catch(e){}
+if(theme!=="dark")theme="tufte";
+useSnapshot();
+applyTheme();
+applyCompact();
+refresh();
+setInterval(refresh,24*3600*1000);
+var rto=null;window.addEventListener("resize",function(){clearTimeout(rto);rto=setTimeout(function(){applyCompact();if(ROWS.length)render()},150)});
+</script>
+</body>
+</html>
