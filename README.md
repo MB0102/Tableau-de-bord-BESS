@@ -1,46 +1,51 @@
-# Tableau de bord – Parc de stockage raccordé (RPT / RPD / RPD Enedis)
+# Tableau de bord – Parc de stockage raccordé (RPT / RPD / RPD Enedis) — version Tufte
+
+> **Branche `tufte`** : redesign visuel du tableau de bord selon les principes d'Edward Tufte (*The Visual Display of Quantitative Information*). Les données, la métrique « puissance raccordée » et la synchronisation sont inchangées ; seul l'habillage change. La branche `main` conserve la version d'origine.
+
+## Ce que change cette version
+
+- **Papier blanc, serif, encre minimale** : plus aucun dégradé, halo, ombre, bordure de panneau ou grille décorative. L'encre restante porte les données (VDQI, « Erase non-data-ink », p.105).
+- **Chapeau en prose** : les chiffres clés du millésime sélectionné sont intégrés dans une phrase, complétés par une barre de proportion à étiquettes directes.
+- **Supertable au lieu du donut** : la répartition par réseau (RPT / RPD Enedis / RPD autres GRD) est un tableau — réseau, MW, part, installations, durée — car « a table is nearly always better than a dumb pie chart » (VDQI p.56).
+- **Lignes étiquetées au lieu d'aires empilées** : l'évolution pluriannuelle se lit en trois lignes fines, chacune étiquetée à son extrémité dans sa propre couleur ; plus de légende séparée (VDQI p.28 sq.).
+- **Axes range-frame** : chaque axe s'arrête exactement aux bornes des données et n'affiche que le minimum et le maximum observés (VDQI pp.130–132).
+- **Dot plot de Cleveland pour les régions** : position sur une échelle commune à base zéro, valeur directement sur le point.
+- **Palette daltonienne** (rouge sombre / bleu / gris, jamais rouge-vert pour un contraste essentiel) et une couleur constante par catégorie réseau dans toute la page (VDQI p.183).
 
 ## Ouvrir
 
-Télécharger le fichier HTML du tableau de bord depuis la canvas, puis l'ouvrir dans n'importe quel navigateur (double-clic, aucune installation ni serveur requis). La page embarque une photo des données réelles ODRÉ (synchronisée le 28/11/2026) : elle affiche donc des chiffres réels dans tous les contextes, y compris l'aperçu intégré. Ouverte dans un navigateur, elle se synchronise en plus automatiquement avec l'API. Le tableau de bord est aussi publié sur GitHub Pages : dépôt GitHub « Tableau-de-bord-BESS » → https://mb0102.github.io/Tableau-de-bord-BESS/
+Télécharger le fichier HTML du tableau de bord, puis l'ouvrir dans n'importe quel navigateur (double-clic, aucune installation ni serveur requis). La page embarque une photo des données réelles ODRÉ (synchronisée le 28/11/2026) : elle affiche donc des chiffres réels dans tous les contextes. Ouverte dans un navigateur, elle se synchronise en plus automatiquement avec l'API. La version publiée sur GitHub Pages reste celle de la branche `main` : https://mb0102.github.io/Tableau-de-bord-BESS/
 
 ## Données et mise à jour
 
 - Source : ODRÉ (opendata.reseaux-energies.fr), API Opendatasoft v2, « Registre national des installations de production et de stockage d'électricité » (filière *Stockage non hydraulique*, technologie **Batterie** uniquement), millésimes annuels 2017→2025 + registre courant.
-- Photo de données réelle embarquée dans le fichier : même sans accès réseau, la page montre les vrais chiffres (badge « Photo ODRÉ du … »).
-- Synchronisation live à chaque ouverture dans un navigateur : découverte automatique des jeux millésimés via le catalogue, puis export **installation par installation** (endpoint `exports/json`, ~930 lignes par millésime) et calcul de la métrique raccordée côté client. Nouvelle année publiée = apparaît sans modifier le fichier.
+- Photo de données réelle embarquée dans le fichier : même sans accès réseau, la page montre les vrais chiffres.
+- Synchronisation live à chaque ouverture dans un navigateur : découverte automatique des jeux millésimés via le catalogue, puis export **installation par installation** (endpoint `exports/json`) et calcul de la métrique raccordée côté client. Nouvelle année publiée = apparaît sans modifier le fichier.
 - Bouton « Actualiser » et rechargement automatique toutes les 24 h ; dernier état live conservé en cache localStorage.
 - Classement réseau : gestionnaire RTE → RPT · Enedis → RPD Enedis · tout autre GRD → RPD autres GRD.
 - Unités : puissance en kW (convertie en MW), énergie stockable en kWh.
 
 ## Filtres
 
-- **Millésime** : frise des toutes les années disponibles ; les barres du graphique d'évolution sont aussi cliquables.
-- **Catégorie réseau** : RPT / RPD Enedis / RPD autres GRD (cumulables).
-- Les filtres se répercutent sur tous les KPI, le graphique d'évolution, le donut et le top régions.
+- **Millésime** : frise des toutes les années disponibles ; le graphique d'évolution est aussi cliquable année par année.
+- **Catégorie réseau** : RPT / RPD Enedis / RPD autres GRD (cumulables ; la dernière catégorie active ne peut pas être retirée).
+- Les filtres se répercutent sur le chapeau, la supertable, l'évolution, la durée et le classement des régions.
 
 ## Puissance : une seule métrique, raccordée
 
 Une seule métrique est affichée partout : la **puissance raccordée**, calculée en cascade **installation par installation** :
 
-1. **`puismaxrac`** — puissance de raccordement en décharge (la capacité réelle au point de livraison, l'analogue de la puissance de production) ;
-2. à défaut **`puismaxraccharge`** — raccordement en charge (quand les deux existent, elle est égale à la décharge dans la quasi-totalité des cas : ratio médian 1,000) ;
+1. **`puismaxrac`** — puissance de raccordement en décharge (la capacité réelle au point de livraison) ;
+2. à défaut **`puismaxraccharge`** — raccordement en charge ;
 3. à défaut **`puismaxinstallee`** — en dernier recours uniquement.
 
-Pourquoi ce choix (analyse menée sur les 931 batteries du registre courant + millésimes) :
-
-- La puissance installée, bien que renseignée à 100 %, est **parfois fausse ou surestimante** : correction d'un facteur 6,5 entre deux millésimes (Boralex 14 MW → 2,16 MW), un site RTE à 153,65 MW installés pour 120 MW raccordés, de nombreux POD avec 2 à 10× d'écart. En cumul, elle surestime le parc raccordé d'environ 6 %.
-- La raccordée en décharge est absente pour 40 batteries (337 MW, 14 % du parc : Grandpuits, Fortelet, Synthèse, Flins, outre-mer EDF-SEI…) alors que ces installations **sont raccordées** (dates de raccordement présentes) : la cascade récupère 21 d'entre elles via la charge, le reste via l'installée.
-- Effet secondaire bénéfique : sur les anciens millésimes (2020-2021), l'installée était souvent vide pour les petits POD Enedis alors que le raccordement en charge était déclaré ; la cascade répare une sous-estimation de ces années-là (2020 : 12 MW → 87 MW ; 2021 : 145 → 303 MW).
-
-Résultat 2026 : **2 305 MW** raccordés (RPT 991 MW · RPD Enedis 1 252 MW · autres GRD 62 MW), au lieu de 2 444 MW affichés avec l'ancienne métrique installée.
+La puissance installée est parfois fausse ou surestimante (elle surestime le parc d'environ 6 % en cumul) ; la cascade récupère en revanche les installations raccordées sans `puismaxrac`. Résultat 2026 : **2 305 MW** raccordés (RPT 991 MW · RPD Enedis 1 252 MW · autres GRD 62 MW).
 
 ## Durée des batteries
 
-- Bloc « Durée moyenne des batteries » : évolution année par année, et par catégorie réseau (RPT, RPD Enedis, RPD autres GRD), de la durée moyenne pondérée.
+- Évolution année par année et par catégorie réseau de la durée moyenne pondérée.
 - Calcul : Σ énergie stockable (kWh) / Σ puissance raccordée (kW), moyenne pondérée par la puissance.
-- **Gardes de robustesse, à deux niveaux** : (1) au niveau de chaque installation, toute énergie manifestement aberrante (donnant une durée > 8 h, ex. 724 MWh déclarés sur un POD de 1,25 MW) est écartée du calcul dès la construction des agrégats ; (2) un point n'est affiché que si le parc atteint au moins **100 MW** (les années 2017-2020, trop petites, sont donc exclues). Valeurs réelles vérifiées : 2021 : 0,95 h · 2022 : 0,82 h · 2023 : 0,87 h · 2024 : 0,91 h · 2025 : 1,10 h · 2026 : 1,39 h.
-- La durée de l'année sélectionnée est rappelée par catégorie sous le graphique, avec la même règle (seuil 100 MW par catégorie) ; les filtres (catégories réseau) s'y appliquent aussi.
+- **Gardes de robustesse** : toute énergie manifestement aberrante (durée > 8 h par agrégat) est écartée ; un point n'est affiché que si le parc atteint au moins **100 MW** (les années 2017-2020, trop petites, sont donc exclues).
 - Si le parc est insuffisant ou l'énergie stockable trop peu renseignée, le bloc affiche un message d'indisponibilité plutôt qu'un chiffre trompeur.
 
 ## Limites connues
@@ -48,4 +53,5 @@ Résultat 2026 : **2 305 MW** raccordés (RPT 991 MW · RPD Enedis 1 252 MW · a
 - Le nombre d'installations est fiable si l'API expose un champ d'agrégation (`nombre_installations`) ; sinon il compte des lignes agrégées et sous-estime les installations de moins de 36 kW.
 - L'agrégation s'appuie sur les libellés du champ `gestionnaire` : un renommage par l'ODRÉ (ex. « RTE ») modifierait le classement RPT/RPD.
 - Pas de carte : les données régionales sont présentées en classement (top 7).
-- Aperçu intégré sur mobile : l'app peut rendre l'aperçu à une largeur desktop puis le réduire visuellement. La page le détecte (largeur de rendu >> largeur d'écran) et se reformate alors en colonne unique avec un zoom adapté. Ouvrir le fichier téléchargé dans un navigateur reste l'expérience de référence.
+- La photo embarquée agrège par région et catégorie : appliquée ligne par ligne sur les données live, la garde « > 8 h » peut écarter légèrement d'autres points, d'où de possibles petites différences entre l'aperçu (photo) et le navigateur (live).
+- Aperçu intégré sur mobile : l'app peut rendre l'aperçu à une largeur desktop puis le réduire visuellement ; la page le détecte et se reformate en colonne unique. Ouvrir le fichier téléchargé dans un navigateur reste l'expérience de référence.
