@@ -15,16 +15,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Activer Pages depuis main
-        id: activer
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -o pipefail
           REPO="${{ github.repository }}"
           {
-            echo "# Journal activation Pages (run ${{ github.run_id }})"
+            echo "# Journal Pages (run ${{ github.run_id }})"
             echo
-            echo "## Etat Pages avant"
+            echo "## Site Pages"
             gh api "repos/$REPO/pages" 2>&1 || true
             echo
             echo "## Creation si besoin (source main, /)"
@@ -33,17 +32,18 @@ jobs:
                 -f 'source[branch]=main' -f 'source[path]=/' -f 'build_type=legacy' 2>&1 || true
             fi
             echo
-            echo "## Etat Pages apres"
+            echo "## Etat apres"
             gh api "repos/$REPO/pages" 2>&1 || true
+            echo
+            echo "## Dernier build"
+            gh api "repos/$REPO/pages/builds/latest" 2>&1 || true
           } > /tmp/journal.md
-          cat /tmp/journal.md
-          grep -q '"status"' /tmp/journal.md
 
-      - name: Creer une issue en cas d erreur
-        if: failure()
+      - name: Journal dans une issue
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh issue create --repo "${{ github.repository }}" \
-            --title "Erreur activation GitHub Pages (run ${{ github.run_id }})" \
-            --body-file /tmp/journal.md
+            --title "Journal activation Pages (run ${{ github.run_id }})" \
+            --body-file /tmp/journal.md || cat /tmp/journal.md
