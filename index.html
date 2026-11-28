@@ -445,7 +445,7 @@ function renderEvo(){
     cats.forEach(function(c){v[c]=catAgg(rows,c).mw;if(v[c]>0)all.push(v[c])});
     vals[a]=v;
   });
-  var mn=all.length?Math.min.apply(null,all):0,mx=Math.max(1,all.length?Math.max.apply(null,all):1);
+  var mn=0,mx=Math.max(1,all.length?Math.max.apply(null,all):1);
   cats.forEach(function(c){
     var pts=[];years.forEach(function(a,i){if(vals[a][c]>0)pts.push([i,vals[a][c]])});
     if(!pts.length)return;
@@ -496,13 +496,13 @@ function renderDuration(){
   var fs=mob?11.5:13;
   var series=cats.map(function(c){return {c:c,pts:durSeries(c).filter(function(p){return p.h!=null})}});
   var all=[];series.forEach(function(sr){sr.pts.forEach(function(p){all.push(p.h)})});
-  var mn=all.length?Math.min.apply(null,all):0,mx=Math.max(1,all.length?Math.max.apply(null,all):1);
-  if(all.length===1){mn=0;mx=mx*1.2}
+  var mn=0,mx=Math.max(1,all.length?Math.max.apply(null,all):1);
+  if(all.length===1){mx=mx*1.2}
   var endDurLabels=series.filter(function(sr){return sr.pts.length}).map(function(sr){
     var p=sr.pts[sr.pts.length-1];
     return {c:sr.c,t:CATSHORT[sr.c]+" "+fmt1(p.h)+" h",v:p.h,a:p.a};
   });
-  var padL=Math.ceil(Math.max(textW(fmt1(mx),fs),textW(fmt1(mn),fs)))+14;
+  var padL=Math.ceil(textW(fmt1(mx),fs))+14;
   var padR=0;endDurLabels.forEach(function(L){padR=Math.max(padR,Math.ceil(textW(L.t,fs))+14)});
   if(!endDurLabels.length)padR=60;
   var padT=16,padB=30;
@@ -512,7 +512,7 @@ function renderDuration(){
   var s='<svg width="'+W+'" height="'+H+'" role="img" aria-label="Durée moyenne des batteries par réseau">';
   s+='<line x1="'+padL+'" y1="'+Y(mx)+'" x2="'+padL+'" y2="'+Y(mn)+'" stroke="'+AXIS+'" stroke-width="1"/>';
   s+='<text x="'+(padL-7)+'" y="'+(Y(mx)+4)+'" text-anchor="end" font-size="'+fs+'" fill="'+MUT+'">'+fmt1(mx)+'</text>';
-  s+='<text x="'+(padL-7)+'" y="'+(Y(mn)+4)+'" text-anchor="end" font-size="'+fs+'" fill="'+MUT+'">'+fmt1(mn)+'</text>';
+  s+='<text x="'+(padL-7)+'" y="'+(Y(mn)+4)+'" text-anchor="end" font-size="'+fs+'" fill="'+MUT+'">0</text>';
   var step=Math.max(1,Math.ceil(n*38/W));
   years.forEach(function(a,i){
     if(i%step===0||a===state.annee||i===n-1)
