@@ -420,6 +420,13 @@ function renderRepartition(){
   el("repNote").innerHTML="Durée moyenne = énergie stockable (kWh) / puissance raccordée (kW), pondérée par installation ; affichée dès "+DUR_MIN_MW+" MW de parc par catégorie, points &gt; "+DUR_MAX_H+" h écartés.";
 }
 
+function textW(t,fs){
+  try{
+    var c=textW._c||(textW._c=document.createElement("canvas").getContext("2d"));
+    c.font=fs+'px "Palatino Linotype",Palatino,Georgia,serif';
+    return c.measureText(t).width;
+  }catch(e){return t.length*fs*0.58}
+}
 function fmt2(n){return new Intl.NumberFormat("fr-FR",{maximumFractionDigits:2}).format(n)}
 function axNum(v){return v>=10?fmt(v):(v>=1?fmt1(v):fmt2(v))}
 function chartWidth(id,def){var w=el(id).clientWidth||def||880;return Math.max(300,Math.min(w,1600))}
@@ -428,18 +435,27 @@ function renderEvo(){
   var years=yearsList(),cats=activeCats();if(!cats.length)cats=["rpt","rpdE","rpdA"];
   var W=chartWidth("evoChart",880),mob=W<640;
   var H=Math.round(mob?W*0.78:W*0.5);
-  var padL=mob?42:54,padR=mob?86:112,padT=16,padB=30;
-  var iw=W-padL-padR,ih=H-padT-padB,n=years.length;
-  var vals={},all=[];
+  var fs=mob?11.5:13;
+  var vals={},all=[],endLabels=[];
   years.forEach(function(a){
     var rows=filtered(a),v={};
     cats.forEach(function(c){v[c]=catAgg(rows,c).mw;if(v[c]>0)all.push(v[c])});
     vals[a]=v;
   });
   var mn=all.length?Math.min.apply(null,all):0,mx=Math.max(1,all.length?Math.max.apply(null,all):1);
+  cats.forEach(function(c){
+    var pts=[];years.forEach(function(a,i){if(vals[a][c]>0)pts.push([i,vals[a][c]])});
+    if(!pts.length)return;
+    var last=pts[pts.length-1];
+    endLabels.push({c:c,t:CATSHORT[c]+" "+fmt(last[1]),v:last[1],i:last[0]});
+  });
+  var padL=Math.ceil(Math.max(textW(axNum(mx),fs),textW(axNum(mn),fs)))+14;
+  var padR=0;endLabels.forEach(function(L){padR=Math.max(padR,Math.ceil(textW(L.t,fs))+14)});
+  if(!endLabels.length)padR=60;
+  var padT=16,padB=30;
+  var iw=W-padL-padR,ih=H-padT-padB,n=years.length;
   var X=function(i){return padL+(n===1?iw/2:i*iw/(n-1))};
   var Y=function(v){return padT+ih-ih*(v-mn)/(mx-mn||1)};
-  var fs=mob?11.5:13;
   var s='<svg width="'+W+'" height="'+H+'" role="img" aria-label="Évolution de la puissance raccordée par réseau">';
   s+='<line x1="'+padL+'" y1="'+Y(mx)+'" x2="'+padL+'" y2="'+Y(mn)+'" stroke="'+AXIS+'" stroke-width="1"/>';
   s+='<text x="'+(padL-7)+'" y="'+(Y(mx)+4)+'" text-anchor="end" font-size="'+fs+'" fill="'+MUT+'">'+axNum(mx)+'</text>';
@@ -457,12 +473,7 @@ function renderEvo(){
       s+='<polyline points="'+pts.map(function(p){return X(p[0])+","+Y(p[1])}).join(" ")+'" fill="none" stroke="'+catCol(c)+'" stroke-width="1.8" stroke-linejoin="round"/>';
     }
   });
-  var labels=cats.map(function(c){
-    var pts=[];years.forEach(function(a,i){if(vals[a][c]>0)pts.push([i,vals[a][c]])});
-    if(!pts.length)return null;
-    var last=pts[pts.length-1];
-    return {c:c,t:CATSHORT[c]+" "+fmt(last[1]),x:X(last[0])+7,y:Y(last[1])+4};
-  }).filter(Boolean).sort(function(a,b){return a.y-b.y});
+  var labels=endLabels.map(function(L){return {c:L.c,t:L.t,x:X(L.i)+7,y:Y(L.v)+4}}).sort(function(a,b){return a.y-b.y});
   for(var j=1;j<labels.length;j++){if(labels[j].y-labels[j-1].y<12)labels[j].y=labels[j-1].y+12}
   labels.forEach(function(L){s+='<text x="'+L.x+'" y="'+L.y+'" font-size="'+fs+'" fill="'+catCol(L.c)+'">'+L.t+'</text>'});
   years.forEach(function(a,i){
@@ -479,13 +490,20 @@ function renderDuration(){
   var cats=activeCats(),years=yearsList();
   var W=chartWidth("durChart",880),mob=W<640;
   var H=Math.round(mob?W*0.62:W*0.4);
-  var padL=mob?42:54,padR=mob?82:104,padT=16,padB=30;
-  var iw=W-padL-padR,ih=H-padT-padB,n=years.length;
   var fs=mob?11.5:13;
   var series=cats.map(function(c){return {c:c,pts:durSeries(c).filter(function(p){return p.h!=null})}});
   var all=[];series.forEach(function(sr){sr.pts.forEach(function(p){all.push(p.h)})});
   var mn=all.length?Math.min.apply(null,all):0,mx=Math.max(1,all.length?Math.max.apply(null,all):1);
   if(all.length===1){mn=0;mx=mx*1.2}
+  var endDurLabels=series.filter(function(sr){return sr.pts.length}).map(function(sr){
+    var p=sr.pts[sr.pts.length-1];
+    return {c:sr.c,t:CATSHORT[sr.c]+" "+fmt1(p.h)+" h",v:p.h,a:p.a};
+  });
+  var padL=Math.ceil(Math.max(textW(fmt1(mx),fs),textW(fmt1(mn),fs)))+14;
+  var padR=0;endDurLabels.forEach(function(L){padR=Math.max(padR,Math.ceil(textW(L.t,fs))+14)});
+  if(!endDurLabels.length)padR=60;
+  var padT=16,padB=30;
+  var iw=W-padL-padR,ih=H-padT-padB,n=years.length;
   var X=function(i){return padL+(n===1?iw/2:i*iw/(n-1))};
   var Y=function(v){return padT+ih-ih*(v-mn)/(mx-mn||1)};
   var s='<svg width="'+W+'" height="'+H+'" role="img" aria-label="Durée moyenne des batteries par réseau">';
@@ -510,9 +528,8 @@ function renderDuration(){
     var half=n>1?iw/(n-1)/2:iw/2;
     s+='<rect x="'+(X(i)-half)+'" y="'+padT+'" width="'+(half*2)+'" height="'+ih+'" fill="transparent" style="cursor:pointer" onclick="pickYear('+a+')"><title>'+a+' — '+tip+'</title></rect>';
   });
-  var labels=series.filter(function(sr){return sr.pts.length}).map(function(sr){
-    var p=sr.pts[sr.pts.length-1];
-    return {c:sr.c,t:CATSHORT[sr.c]+" "+fmt1(p.h)+" h",x:X(years.indexOf(p.a))+7,y:Y(p.h)+4};
+  var labels=endDurLabels.map(function(L){
+    return {c:L.c,t:L.t,x:X(years.indexOf(L.a))+7,y:Y(L.v)+4};
   }).sort(function(a,b){return a.y-b.y});
   for(var j=1;j<labels.length;j++){if(labels[j].y-labels[j-1].y<12)labels[j].y=labels[j-1].y+12}
   labels.forEach(function(L){
@@ -539,11 +556,14 @@ function renderRegions(){
   el("regionsTitle").textContent="Classement des régions — "+state.annee+" (MW)";
   if(!list.length){el("regions").innerHTML='<p class="note">Aucune donnée pour ces filtres.</p>';return}
   var W=chartWidth("regions",880),mob=W<640;
-  var padL=mob?118:168,padR=64,padT=6,rowH=mob?25:23;
-  var H=padT+rowH*list.length+26;
-  var mx=list[0][1],iw=W-padL-padR;
-  var X=function(v){return padL+iw*v/mx};
   var fs=mob?11.5:12.5;
+  var mx=list[0][1];
+  var padL=0;list.forEach(function(d){padL=Math.max(padL,Math.ceil(textW(d[0],fs))+14)});
+  var padR=Math.ceil(textW(fmt(mx),fs))+14;
+  var padT=6,rowH=mob?25:23;
+  var H=padT+rowH*list.length+26;
+  var iw=W-padL-padR;
+  var X=function(v){return padL+iw*v/mx};
   var s='<svg width="'+W+'" height="'+H+'" role="img" aria-label="Classement des régions par puissance raccordée">';
   list.forEach(function(d,i){
     var y=padT+rowH*i+rowH/2;
