@@ -36,10 +36,6 @@ body.theme-tufte .sn b{color:#555}
 body.theme-tufte h2{font-size:13.5px;font-weight:600;font-variant:small-caps;letter-spacing:.05em;color:#555;margin-bottom:5px}
 body.theme-tufte #lede{font-size:16.5px;line-height:1.62;max-width:64ch}
 body.theme-tufte #lede .bignum{font-size:30px;font-weight:600;line-height:1;vertical-align:-2px;font-variant-numeric:tabular-nums}
-body.theme-tufte .bar{display:flex;height:5px;margin:14px 0 4px}
-body.theme-tufte .bar i{display:block;height:100%}
-body.theme-tufte .seglab{display:flex;flex-wrap:wrap;gap:3px 20px;font-size:12.5px;margin-top:3px}
-body.theme-tufte .seglab b{font-variant-numeric:tabular-nums}
 body.theme-tufte table{border-collapse:collapse;margin-top:10px}
 body.theme-tufte th{font-weight:600;font-size:12.5px;color:#555;text-align:left;border-bottom:1px solid #111;padding:0 20px 5px 0}
 body.theme-tufte th.num{text-align:right}
@@ -166,8 +162,6 @@ body.theme-dark svg{display:block}
   <section>
     <div class="main">
       <div id="lede"></div>
-      <div id="ledeBar" class="bar"></div>
-      <div id="ledeLabs" class="seglab"></div>
     </div>
     <aside class="sn" id="ledeNote"></aside>
   </section>
@@ -183,7 +177,7 @@ body.theme-dark svg{display:block}
       <h2>Évolution pluriannuelle — puissance raccordée par réseau (MW)</h2>
       <div id="evoChart"></div>
     </div>
-    <aside class="sn" id="evoNote">Chaque ligne est étiquetée à son extrémité ; touchez une année (graphique ou frise) pour la sélectionner. Axes range-frame : l'axe des valeurs s'arrête au minimum et au maximum réels des séries tracées. Source : ODRÉ, « Registre national des installations de production et de stockage d'électricité », batteries uniquement.</aside>
+    <aside class="sn" id="evoNote">Chaque ligne est étiquetée à son extrémité ; touchez une année (graphique ou frise) pour la sélectionner. Axes range-frame : l'axe des valeurs s'arrête au minimum et au maximum réels des séries tracées.</aside>
   </section>
   <section>
     <div class="main">
@@ -399,17 +393,7 @@ function renderLede(){
     +(cur.mw>0?', dont '+fmt(100*rpdE/cur.mw)+' % de la puissance relève du <b>RPD Enedis</b>':'')
     +'.';
   el("lede").innerHTML=s;
-  var cats=activeCats(),segs="",labs="";
-  cats.forEach(function(c){
-    var v=catAgg(rows,c).mw;if(v<=0)return;
-    var p=100*v/cur.mw;
-    segs+='<i style="width:'+p+'%;background:'+catCol(c)+'"></i>';
-    labs+='<span style="color:'+catCol(c)+'">'+CATSHORT[c]+' · <b>'+fmt(v)+'</b> MW · '+fmt(p)+' %</span>';
-  });
-  el("ledeBar").innerHTML=cur.mw>0?segs:"";
-  el("ledeBar").style.display=cur.mw>0?"":"none";
-  el("ledeLabs").innerHTML=labs;
-  el("ledeNote").innerHTML="Puissance raccordée = raccordement en décharge (puismaxrac), à défaut en charge (puismaxraccharge), à défaut installée en dernier recours : la capacité réelle au point de livraison, plutôt qu'une puissance installée parfois surestimée. Technologie : batteries uniquement. Durée affichée dès "+DUR_MIN_MW+" MW de parc ; les énergies manifestement aberrantes (&gt; "+DUR_MAX_H+" h) sont écartées.";
+  el("ledeNote").innerHTML="Source : ODRÉ (opendata.reseaux-energies.fr), « Registre national des installations de production et de stockage d'électricité » — photo embarquée du 28/11/2026, synchronisée avec l'API à l'ouverture dans un navigateur.<br/>Puissance raccordée = raccordement en décharge (puismaxrac), à défaut en charge (puismaxraccharge), à défaut installée en dernier recours : la capacité réelle au point de livraison, plutôt qu'une puissance installée parfois surestimée. Technologie : batteries uniquement. Durée affichée dès "+DUR_MIN_MW+" MW de parc ; les énergies manifestement aberrantes (&gt; "+DUR_MAX_H+" h) sont écartées.";
 }
 
 function renderRepartition(){
@@ -436,6 +420,8 @@ function renderRepartition(){
   el("repNote").innerHTML="Durée moyenne = énergie stockable (kWh) / puissance raccordée (kW), pondérée par installation ; affichée dès "+DUR_MIN_MW+" MW de parc par catégorie, points &gt; "+DUR_MAX_H+" h écartés.";
 }
 
+function fmt2(n){return new Intl.NumberFormat("fr-FR",{maximumFractionDigits:2}).format(n)}
+function axNum(v){return v>=10?fmt(v):(v>=1?fmt1(v):fmt2(v))}
 function chartWidth(id,def){var w=el(id).clientWidth||def||880;return Math.max(300,Math.min(w,1600))}
 
 function renderEvo(){
@@ -456,16 +442,13 @@ function renderEvo(){
   var fs=mob?11.5:13;
   var s='<svg width="'+W+'" height="'+H+'" role="img" aria-label="Évolution de la puissance raccordée par réseau">';
   s+='<line x1="'+padL+'" y1="'+Y(mx)+'" x2="'+padL+'" y2="'+Y(mn)+'" stroke="'+AXIS+'" stroke-width="1"/>';
-  s+='<text x="'+(padL-7)+'" y="'+(Y(mx)+4)+'" text-anchor="end" font-size="'+fs+'" fill="'+MUT+'">'+fmt(mx)+'</text>';
-  s+='<text x="'+(padL-7)+'" y="'+(Y(mn)+4)+'" text-anchor="end" font-size="'+fs+'" fill="'+MUT+'">'+fmt(mn)+'</text>';
+  s+='<text x="'+(padL-7)+'" y="'+(Y(mx)+4)+'" text-anchor="end" font-size="'+fs+'" fill="'+MUT+'">'+axNum(mx)+'</text>';
+  s+='<text x="'+(padL-7)+'" y="'+(Y(mn)+4)+'" text-anchor="end" font-size="'+fs+'" fill="'+MUT+'">'+axNum(mn)+'</text>';
   var step=Math.max(1,Math.ceil(n*38/W));
   years.forEach(function(a,i){
     if(i%step===0||a===state.annee||i===n-1)
       s+='<text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="middle" font-size="'+fs+'" font-weight="'+(a===state.annee?"600":"400")+'" fill="'+(a===state.annee?INK:MUT)+'">'+a+'</text>';
   });
-  var si=years.indexOf(state.annee);
-  if(si>=0&&n>1)
-    s+='<line x1="'+X(si)+'" y1="'+padT+'" x2="'+X(si)+'" y2="'+(padT+ih)+'" stroke="'+HAIR+'" stroke-width="1"/>';
   cats.forEach(function(c){
     var pts=[];
     years.forEach(function(a,i){if(vals[a][c]>0)pts.push([i,vals[a][c]])});
@@ -514,18 +497,18 @@ function renderDuration(){
     if(i%step===0||a===state.annee||i===n-1)
       s+='<text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="middle" font-size="'+fs+'" font-weight="'+(a===state.annee?"600":"400")+'" fill="'+(a===state.annee?INK:MUT)+'">'+a+'</text>';
   });
-  var si=years.indexOf(state.annee);
-  if(si>=0&&n>1)
-    s+='<line x1="'+X(si)+'" y1="'+padT+'" x2="'+X(si)+'" y2="'+(padT+ih)+'" stroke="'+HAIR+'" stroke-width="1"/>';
   series.forEach(function(sr){
     if(!sr.pts.length)return;
-    sr.pts.forEach(function(p){
-      var i=years.indexOf(p.a);
-      s+='<circle cx="'+X(i)+'" cy="'+Y(p.h)+'" r="2.4" fill="'+catCol(sr.c)+'"><title>'+p.a+' — '+CATLAB[sr.c]+' : '+fmtH(p.h)+'</title></circle>';
-    });
     if(sr.pts.length>1){
       s+='<polyline points="'+sr.pts.map(function(p){return X(years.indexOf(p.a))+","+Y(p.h)}).join(" ")+'" fill="none" stroke="'+catCol(sr.c)+'" stroke-width="1.8" stroke-linejoin="round"/>';
     }
+  });
+  years.forEach(function(a,i){
+    var tip="";
+    series.forEach(function(sr){sr.pts.forEach(function(p){if(p.a===a)tip+=(tip?" | ":"")+CATSHORT[sr.c]+" : "+fmtH(p.h)})});
+    if(!tip)return;
+    var half=n>1?iw/(n-1)/2:iw/2;
+    s+='<rect x="'+(X(i)-half)+'" y="'+padT+'" width="'+(half*2)+'" height="'+ih+'" fill="transparent" style="cursor:pointer" onclick="pickYear('+a+')"><title>'+a+' — '+tip+'</title></rect>';
   });
   var labels=series.filter(function(sr){return sr.pts.length}).map(function(sr){
     var p=sr.pts[sr.pts.length-1];
