@@ -1,8 +1,13 @@
-# Tableau de bord – Parc de stockage raccordé (RPT / RPD / RPD Enedis) — version Tufte
+# Tableau de bord – Parc de stockage raccordé (RPT / RPD / RPD Enedis)
 
-> **Branche `tufte`** : redesign visuel du tableau de bord selon les principes d'Edward Tufte (*The Visual Display of Quantitative Information*). Les données, la métrique « puissance raccordée » et la synchronisation sont inchangées ; seul l'habillage change. La branche `main` conserve la version d'origine.
+Un seul fichier HTML, **deux habillages** :
 
-## Ce que change cette version
+- **Version Tufte** (par défaut) : redesign selon les principes d'Edward Tufte (*The Visual Display of Quantitative Information*) ;
+- **Version originale** (sombre) : le tableau de bord historique.
+
+Le bouton en haut à droite (« Version originale » / « Version Tufte ») bascule entre les deux ; le choix est mémorisé (localStorage) et la sélection de millésime et de réseaux est conservée d'une version à l'autre. Les données, la métrique « puissance raccordée » et la synchronisation sont strictement identiques dans les deux habillages.
+
+## Ce que change la version Tufte
 
 - **Papier blanc, serif, encre minimale** : plus aucun dégradé, halo, ombre, bordure de panneau ou grille décorative. L'encre restante porte les données (VDQI, « Erase non-data-ink », p.105).
 - **Chapeau en prose** : les chiffres clés du millésime sélectionné sont intégrés dans une phrase, complétés par une barre de proportion à étiquettes directes.
@@ -14,7 +19,7 @@
 
 ## Ouvrir
 
-Télécharger le fichier HTML du tableau de bord, puis l'ouvrir dans n'importe quel navigateur (double-clic, aucune installation ni serveur requis). La page embarque une photo des données réelles ODRÉ (synchronisée le 28/11/2026) : elle affiche donc des chiffres réels dans tous les contextes. Ouverte dans un navigateur, elle se synchronise en plus automatiquement avec l'API. La version publiée sur GitHub Pages reste celle de la branche `main` : https://mb0102.github.io/Tableau-de-bord-BESS/
+Télécharger le fichier HTML du tableau de bord, puis l'ouvrir dans n'importe quel navigateur (double-clic, aucune installation ni serveur requis). La page embarque une photo des données réelles ODRÉ (synchronisée le 28/11/2026) : elle affiche donc des chiffres réels dans tous les contextes. Ouverte dans un navigateur, elle se synchronise en plus automatiquement avec l'API. Le tableau de bord est publié sur GitHub Pages : https://mb0102.github.io/Tableau-de-bord-BESS/
 
 ## Données et mise à jour
 
@@ -27,9 +32,9 @@ Télécharger le fichier HTML du tableau de bord, puis l'ouvrir dans n'importe q
 
 ## Filtres
 
-- **Millésime** : frise des toutes les années disponibles ; le graphique d'évolution est aussi cliquable année par année.
+- **Millésime** : frise des toutes les années disponibles ; le graphique d'évolution est aussi cliquable année par année (dans les deux habillages).
 - **Catégorie réseau** : RPT / RPD Enedis / RPD autres GRD (cumulables ; la dernière catégorie active ne peut pas être retirée).
-- Les filtres se répercutent sur le chapeau, la supertable, l'évolution, la durée et le classement des régions.
+- Les filtres se répercutent sur tous les chiffres et graphiques, quel que soit l'habillage choisi.
 
 ## Puissance : une seule métrique, raccordée
 
