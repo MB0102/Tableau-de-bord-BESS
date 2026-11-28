@@ -179,10 +179,10 @@ body.theme-dark svg{display:block}
   </section>
   <section>
     <div class="main">
-      <h2>Panorama du parc — petits multiples</h2>
+      <h2>Panorama du parc</h2>
       <div id="mult"></div>
     </div>
-    <aside class="sn">Trois voies alignées sur les mêmes millésimes, chaque échelle partant de zéro : puissance raccordée, nombre d'installations, taille moyenne par installation. Réseaux sélectionnés uniquement ; touchez une année pour la sélectionner.</aside>
+    <aside class="sn">Trois voies à échelle zéro, réseaux sélectionnés ; touchez une année pour la sélectionner.</aside>
   </section>
   <section>
     <div class="main">
@@ -193,14 +193,14 @@ body.theme-dark svg{display:block}
   </section>
   <section>
     <div class="main">
-      <h2>Évolution pluriannuelle — puissance raccordée par réseau (MW)</h2>
+      <h2>Évolution par réseau (MW)</h2>
       <div id="evoChart"></div>
     </div>
-    <aside class="sn" id="evoNote">Chaque ligne est étiquetée à son extrémité ; touchez une année (graphique ou frise) pour la sélectionner. Axes range-frame : l'axe des valeurs s'arrête au minimum et au maximum réels des séries tracées.</aside>
+    <aside class="sn">Étiquettes directes aux extrémités ; touchez une année pour la sélectionner.</aside>
   </section>
   <section>
     <div class="main">
-      <h2>Durée moyenne des batteries (heures) — évolution par réseau</h2>
+      <h2>Durée moyenne par réseau (h)</h2>
       <div id="durChart"></div>
     </div>
     <aside class="sn" id="durStats"></aside>
@@ -210,13 +210,12 @@ body.theme-dark svg{display:block}
       <h2 id="regionsTitle">Classement des régions</h2>
       <div id="regions"></div>
     </div>
-    <aside class="sn">Somme des réseaux sélectionnés pour le millésime courant ; les 7 premières régions, points à base zéro sur une échelle commune.</aside>
+    <aside class="sn">7 premières régions, échelle commune à base zéro.</aside>
   </section>
   <footer>
-    Source : ODRÉ (opendata.reseaux-energies.fr) — « Registre national des installations de production et de stockage d'électricité », filière Stockage non hydraulique, technologie Batterie, millésimes annuels 2017→2026.<br/>
-    Classement réseau : gestionnaire RTE → RPT · Enedis → RPD Enedis · tout autre GRD → RPD autres GRD. Puissance raccordée = raccordement en décharge (puismaxrac), à défaut en charge (puismaxraccharge), à défaut installée · durée = énergie stockable (kWh) / puissance raccordée (kW), affichée dès 100 MW de parc ; les points &gt; 8 h sont écartés. Le nombre d'installations peut sous-estimer les petits sites (&lt; 36 kW) si le champ d'agrégation manque.<br/>
-    Synchronisation API à chaque ouverture dans un navigateur, puis toutes les 24 h ; la photo des données réelles est embarquée dans le fichier.<br/>
-    <em>Design conforme aux principes d'Edward Tufte (The Visual Display of Quantitative Information) : encre minimale, axes range-frame, étiquettes directes, proportions honnêtes, pas de légende séparée.</em>
+    Source : ODRÉ (opendata.reseaux-energies.fr) — « Registre national des installations de production et de stockage d'électricité », Stockage non hydraulique, batteries, millésimes 2017→2026. Classement : RTE → RPT · Enedis → RPD Enedis · tout autre GRD → RPD autres GRD.<br/>
+    Synchronisation API à l'ouverture puis toutes les 24 h ; photo des données embarquée.<br/>
+    <em>Design d'après Edward Tufte, The Visual Display of Quantitative Information.</em>
   </footer>
 </template>
 
@@ -283,7 +282,7 @@ var DARKCOL={rpt:"#ff8a3d",rpdE:"#38b6ff",rpdA:"#2dd4bf"};
 var CATLAB={rpt:"RPT (RTE)",rpdE:"RPD Enedis",rpdA:"RPD autres GRD"};
 var CATSHORT={rpt:"RPT",rpdE:"RPD Enedis",rpdA:"RPD autres"};
 var INK="#111",MUT="#777777",AXIS="#555555",HAIR="#e6e6de";
-var TUF_SUB='Batteries — registre national des installations de production et de stockage d\u2019électricité (RTE / ODRÉ). <b>RPT</b> : réseau public de transport (postes RTE) · <b>RPD Enedis</b> : réseau public de distribution géré par Enedis · <b>RPD autres GRD</b> : distribution, autre gestionnaire.';
+var TUF_SUB='Batteries raccordées aux réseaux français, registre ODRÉ. <b>RPT</b> : transport (RTE) · <b>RPD Enedis</b> : distribution (Enedis) · <b>RPD autres GRD</b> : autre gestionnaire.';
 var DARK_SUB='Registre national des installations (RTE / ODRÉ) — <b>RPT</b> · <b>RPD</b> · <b>RPD Enedis</b>';
 var ROWS=[],MODE="snapshot",MWDIV=SNAPSHOT.mwdiv||1000;
 var DUR_MIN_MW=100,DUR_MAX_H=8;
@@ -410,19 +409,19 @@ function renderLede(){
     var tt=years.map(function(a,i){return a+' : '+fmt1(shares[i])+' %'}).join(' · ');
     spk=' <svg class="spk-inline" width="'+sw+'" height="'+sh+'" role="img"><title>Part RPD Enedis au fil des millésimes — '+tt+'</title><polyline points="'+pts+'" fill="none" stroke="'+catCol("rpdE")+'" stroke-width="1.4"/></svg>';
   }
-  var d=prev?cur.mw-prev.mw:0,pct=prev&&prev.mw>0?Math.abs(100*d/prev.mw):0;
+  var d=prev?cur.mw-prev.mw:0;
   var delta=prev
-    ?' (+ '+fmt(Math.abs(d))+' MW, '+(d>=0?"+":"\u2212")+fmt1(pct)+' % vs '+prevA+')'
+    ?' ('+(d>=0?"+":"\u2212")+fmt(Math.abs(d))+' MW vs '+prevA+')'
     :' — premier millésime du registre';
   var s='En <b>'+state.annee+'</b>, <span class="bignum">'+fmt(cur.mw)+'</span> MW de batteries sont raccordés aux réseaux français'+delta+'. '
-    +'Le parc de ce millésime regroupe '+fmt(cur.nb)+' installations'
-    +(dur!=null?', pour une durée moyenne de stockage de <b>'+fmtH(dur)+'</b>':'')
-    +(cur.mw>0?', dont '+fmt(100*rpdE/cur.mw)+' % de la puissance relève du <b>RPD Enedis</b>'+spk:'')
+    +fmt(cur.nb)+' installations'
+    +(dur!=null?', <b>'+fmtH(dur)+'</b> de stockage moyen':'')
+    +(cur.mw>0?', dont '+fmt(100*rpdE/cur.mw)+' % relève du <b>RPD Enedis</b>'+spk:'')
     +'.';
   var fresh=MODE==="live"?"":' <span class="fresh">(photo des données ODRÉ du '+new Date(SNAPSHOT.ts).toLocaleDateString("fr-FR")+')</span>';
   el("lede").innerHTML=s+fresh;
-  var syncTxt=MODE==="live"?"données ODRÉ synchronisées à l'ouverture":(MODE==="cache"?"données en cache du "+new Date(SNAPSHOT.ts).toLocaleDateString("fr-FR"):"photo embarquée du "+new Date(SNAPSHOT.ts).toLocaleDateString("fr-FR"));
-  el("ledeNote").innerHTML="Source : ODRÉ (opendata.reseaux-energies.fr), « Registre national des installations de production et de stockage d'électricité » — "+syncTxt+", resynchronisée avec l'API à l'ouverture dans un navigateur.<br/>Puissance raccordée = raccordement en décharge (puismaxrac), à défaut en charge (puismaxraccharge), à défaut installée en dernier recours : la capacité réelle au point de livraison, plutôt qu'une puissance installée parfois surestimée. Technologie : batteries uniquement. Durée affichée dès "+DUR_MIN_MW+" MW de parc ; les énergies manifestement aberrantes (&gt; "+DUR_MAX_H+" h) sont écartées.";
+  var syncTxt=MODE==="live"?"données synchronisées à l'ouverture":(MODE==="cache"?"cache du "+new Date(SNAPSHOT.ts).toLocaleDateString("fr-FR"):"photo du "+new Date(SNAPSHOT.ts).toLocaleDateString("fr-FR"));
+  el("ledeNote").innerHTML="Source : ODRÉ — « Registre national des installations de production et de stockage d'électricité », batteries. "+syncTxt+", resynchronisée à l'ouverture.<br/>Puissance : raccordement en décharge, à défaut en charge, à défaut installée.";
 }
 
 function renderMultiples(){
@@ -502,7 +501,7 @@ function renderRepartition(){
   }else{
     el("rep").innerHTML='<p class="note">Aucune donnée pour ces filtres.</p>';
   }
-  el("repNote").innerHTML="Durée moyenne = énergie stockable (kWh) / puissance raccordée (kW), pondérée par installation ; affichée dès "+DUR_MIN_MW+" MW de parc par catégorie, points &gt; "+DUR_MAX_H+" h écartés.";
+  el("repNote").innerHTML="Durée = énergie stockable / puissance raccordée, pondérée par installation ; tracée dès "+DUR_MIN_MW+" MW de parc, points &gt; "+DUR_MAX_H+" h écartés.";
 }
 
 function textW(t,fs){
@@ -629,9 +628,8 @@ function renderDuration(){
     if(d!=null)parts.push(CATSHORT[c]+" : "+fmtH(d));
   });
   el("durStats").innerHTML=durT!=null
-    ?"Durée moyenne pondérée "+state.annee+" (réseaux sélectionnés) : <b>"+fmtH(durT)+"</b>"+(parts.length?" · "+parts.join(" · "):"")
-      +"<br/>Calcul : énergie stockable (kWh) / puissance raccordée (kW). Pour la fiabilité, les points ne sont tracés qu'à partir de "+DUR_MIN_MW+" MW de parc et les énergies manifestement aberrantes (&gt; "+DUR_MAX_H+" h par installation) sont écartées."
-    :"Durée non calculable pour "+state.annee+" : parc inférieur à "+DUR_MIN_MW+" MW ou énergie stockable trop peu renseignée dans le registre pour cette année.";
+    ?"Durée moyenne pondérée "+state.annee+" : <b>"+fmtH(durT)+"</b>"+(parts.length?" · "+parts.join(" · "):"")
+    :"Durée non calculable : parc &lt; "+DUR_MIN_MW+" MW ou énergie trop peu renseignée.";
 }
 
 function renderRegions(){
