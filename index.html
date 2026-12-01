@@ -181,7 +181,7 @@ body.theme-dark svg{display:block}
       <h2>Panorama du parc</h2>
       <div id="mult"></div>
     </div>
-    <aside class="sn">Trois voies à échelle zéro, réseaux sélectionnés ; touchez une année pour la sélectionner.</aside>
+    <aside class="sn">Quatre voies à échelle zéro, réseaux sélectionnés ; touchez une année pour la sélectionner.</aside>
   </section>
   <section>
     <div class="main">
@@ -335,7 +335,7 @@ async function loadLive(){
 
 function filtered(a){return ROWS.filter(function(r){return r.a===a&&state.cats[r.c]})}
 function agg(rows){
-  return {mw:rows.reduce(function(s,r){return s+r.pw},0)/MWDIV,nb:rows.reduce(function(s,r){return s+r.nb},0)};
+  return {mw:rows.reduce(function(s,r){return s+r.pw},0)/MWDIV,nb:rows.reduce(function(s,r){return s+r.nb},0),en:rows.reduce(function(s,r){return s+(r.en||0)},0)};
 }
 function catAgg(rows,cat){return agg(rows.filter(function(r){return r.c===cat}))}
 function yearsList(){
@@ -406,6 +406,7 @@ function renderLede(){
     :' — premier millésime du registre';
   var s='En <b>'+state.annee+'</b>, <span class="bignum">'+fmt(cur.mw)+'</span> MW de batteries sont raccordés aux réseaux français'+delta+'. '
     +fmt(cur.nb)+' installations'
+    +(cur.en>0?', '+fmt(cur.en/1000)+' MWh d\u2019énergie stockable':'')
     +(dur!=null?', <b>'+fmtH(dur)+'</b> de stockage moyen':'')
     +(cur.mw>0?', dont '+fmt(100*rpdE/cur.mw)+' % relève du <b>RPD Enedis</b>':'')
     +'.';
@@ -423,6 +424,7 @@ function renderMultiples(){
   var mws=ags.map(function(g){return g.mw}),nbs=ags.map(function(g){return g.nb});
   var panels=[
     {t:"Puissance (MW)",v:mws,lab:function(v){return fmt(v)+" MW"}},
+    {t:"Énergie stockable (MWh)",v:ags.map(function(g){return g.en/1000}),lab:function(v){return fmt(v)+" MWh"}},
     {t:"Installations",v:nbs,lab:function(v){return fmt(v)}},
     {t:"MW / installation",v:mws.map(function(m,i){return nbs[i]>0?m/nbs[i]:0}),lab:function(v){return fmt1(v)+" MW/inst."}}
   ];
@@ -432,7 +434,7 @@ function renderMultiples(){
   var iw=W-padL-padR;
   var H=panels.length*ph+(panels.length-1)*gap+padB;
   var X=function(i){return padL+(n===1?iw/2:i*iw/(n-1))};
-  var s='<svg width="'+W+'" height="'+H+'" role="img" aria-label="Petits multiples : puissance raccordée, installations, taille moyenne par installation">';
+  var s='<svg width="'+W+'" height="'+H+'" role="img" aria-label="Petits multiples : puissance raccordée, énergie stockable, installations, taille moyenne par installation">';
   panels.forEach(function(p,pi){
     var mx=Math.max.apply(null,p.v);
     var top=pi*(ph+gap),y0=top+ph-2,y1=top+14;
