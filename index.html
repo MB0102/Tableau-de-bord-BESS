@@ -46,6 +46,7 @@ body.theme-tufte td{padding:5px 20px 5px 0;font-size:14.5px;border-bottom:1px so
 body.theme-tufte td.num{text-align:right;font-variant-numeric:tabular-nums}
 body.theme-tufte tr.tot td{border-top:1.5px solid #111;border-bottom:none;font-weight:600}
 @media (max-width:640px){body.theme-tufte th{padding-right:8px;font-size:11.5px}body.theme-tufte td{padding-right:8px;font-size:13.5px}}
+@media (min-width:641px) and (max-width:880px){body.theme-tufte th{padding-right:10px}body.theme-tufte td{padding-right:10px}}
 body.theme-tufte td.cat{font-weight:600}
 body.theme-tufte .spk{display:block}
 body.theme-tufte .note{font-size:12px;color:#777;line-height:1.6;margin-top:9px;max-width:74ch}
@@ -196,6 +197,13 @@ body.theme-dark svg{display:block}
       <div id="evoChart"></div>
     </div>
     <aside class="sn">Étiquettes directes aux extrémités ; touchez une année pour la sélectionner.</aside>
+  </section>
+  <section>
+    <div class="main">
+      <h2>Énergie stockable par réseau (MWh)</h2>
+      <div id="enChart"></div>
+    </div>
+    <aside class="sn">Énergie stockable déclarée au registre, axes à base zéro ; touchez une année pour la sélectionner.</aside>
   </section>
   <section>
     <div class="main">
@@ -460,10 +468,12 @@ function renderMultiples(){
 }
 
 function renderRepartition(){
-  var rows=filtered(state.annee),cats=activeCats(),tot=agg(rows).mw,totNb=agg(rows).nb;
+  var rows=filtered(state.annee),cats=activeCats(),ag0=agg(rows),tot=ag0.mw,totNb=ag0.nb,totEn=ag0.en/1000;
   el("repTitle").textContent="Répartition par réseau — millésime "+state.annee;
-  var mobRep=chartWidth("rep",880)<640;
-  var spkW=mobRep?44:88,spkH=20,years=yearsList();
+  var WRep=chartWidth("rep",880);
+  var tier=WRep>=880?2:(WRep>=640?1:0);
+  var showDur=tier>0;
+  var spkW=tier===0?44:88,spkH=20,years=yearsList();
   function spark(col,stroke){
     var vals=[],mx=0;
     years.forEach(function(a){var v=col?catAgg(filtered(a),col).mw:agg(filtered(a)).mw;vals.push(v);if(v>mx)mx=v});
@@ -476,21 +486,27 @@ function renderRepartition(){
   }
   var body="";
   cats.forEach(function(c){
-    var cm=catAgg(rows,c).mw;if(cm<=0)return;
+    var ca=catAgg(rows,c),cm=ca.mw;if(cm<=0)return;
+    var cEn=ca.en/1000;
     var nb=rows.filter(function(r){return r.c===c}).reduce(function(s,r){return s+r.nb},0);
     var dur=durOf(rows.filter(function(r){return r.c===c}));
     body+='<tr><td class="cat" style="color:'+catCol(c)+'">'+CATLAB[c]+'</td>'
       +'<td class="spk">'+spark(c,catCol(c))+'</td>'
       +'<td class="num">'+fmt(cm)+'</td>'
+      +'<td class="num">'+(cEn>0?fmt(cEn):"—")+'</td>'
       +'<td class="num">'+fmt(tot>0?100*cm/tot:0)+' %</td>'
       +'<td class="num">'+fmt(nb)+'</td>'
-      +'<td class="num">'+(dur!=null?fmtH(dur):"—")+'</td></tr>';
+      +(showDur?'<td class="num">'+(dur!=null?fmtH(dur):"—")+'</td>':'')
+      +'</tr>';
   });
   var durT=durOf(rows);
   if(body){
-    body+='<tr class="tot"><td>Total</td><td class="spk">'+spark(null,INK)+'</td><td class="num">'+fmt(tot)+'</td><td class="num">100 %</td><td class="num">'+fmt(totNb)+'</td><td class="num">'+(durT!=null?fmtH(durT):"—")+'</td></tr>';
-    var hdr=mobRep?["Réseau","Tendance","MW","Part","Inst.","Durée"]:["Réseau","Tendance","Puissance (MW)","Part du parc","Installations","Durée moyenne"];
-    el("rep").innerHTML='<table><thead><tr><th>'+hdr[0]+'</th><th>'+hdr[1]+'</th><th class="num">'+hdr[2]+'</th><th class="num">'+hdr[3]+'</th><th class="num">'+hdr[4]+'</th><th class="num">'+hdr[5]+'</th></tr></thead><tbody>'+body+'</tbody></table>';
+    body+='<tr class="tot"><td>Total</td><td class="spk">'+spark(null,INK)+'</td><td class="num">'+fmt(tot)+'</td><td class="num">'+(totEn>0?fmt(totEn):"—")+'</td><td class="num">100 %</td><td class="num">'+fmt(totNb)+'</td>'+(showDur?'<td class="num">'+(durT!=null?fmtH(durT):"—")+'</td>':'')+'</tr>';
+    var hdr=tier===2
+      ?["Réseau","Tendance","Puissance (MW)","Énergie (MWh)","Part du parc","Installations","Durée moyenne"]
+      :tier===1?["Réseau","Tendance","MW","MWh","Part","Inst.","Durée"]
+      :["Réseau","Tendance","MW","MWh","Part","Inst."];
+    el("rep").innerHTML='<table><thead><tr>'+hdr.map(function(h,i){return i<2?'<th>'+h+'</th>':'<th class="num">'+h+'</th>'}).join('')+'</tr></thead><tbody>'+body+'</tbody></table>';
   }else{
     el("rep").innerHTML='<p class="note">Aucune donnée pour ces filtres.</p>';
   }
@@ -561,6 +577,61 @@ function renderEvo(){
   });
   s+='</svg>';
   el("evoChart").innerHTML=s;
+}
+
+function renderEnergy(){
+  var years=yearsList(),cats=activeCats();if(!cats.length)cats=["rpt","rpdE","rpdA"];
+  var W=chartWidth("enChart",880),mob=W<640;
+  var H=Math.round(mob?W*0.78:W*0.5);
+  var fs=mob?11.5:13;
+  var vals={},all=[],endLabels=[];
+  years.forEach(function(a){
+    var rows=filtered(a),v={};
+    cats.forEach(function(c){v[c]=catAgg(rows,c).en/1000;if(v[c]>0)all.push(v[c])});
+    vals[a]=v;
+  });
+  var mn=0,mx=Math.max(1,all.length?Math.max.apply(null,all):1);
+  cats.forEach(function(c){
+    var pts=[];years.forEach(function(a,i){if(vals[a][c]>0)pts.push([i,vals[a][c]])});
+    if(!pts.length)return;
+    var last=pts[pts.length-1];
+    endLabels.push({c:c,t:CATSHORT[c]+" "+fmt(last[1]),v:last[1],i:last[0]});
+  });
+  var padL=Math.ceil(textW(fmt(mx),fs))+14;
+  var padR=0;endLabels.forEach(function(L){padR=Math.max(padR,Math.ceil(textW(L.t,fs))+14)});
+  if(!endLabels.length)padR=60;
+  var padT=16,padB=30;
+  var iw=W-padL-padR,ih=H-padT-padB,n=years.length;
+  var X=function(i){return padL+(n===1?iw/2:i*iw/(n-1))};
+  var Y=function(v){return padT+ih-ih*(v-mn)/(mx-mn||1)};
+  var s='<svg width="'+W+'" height="'+H+'" role="img" aria-label="Évolution de l\u2019énergie stockable par réseau">';
+  s+='<line x1="'+padL+'" y1="'+Y(mx)+'" x2="'+padL+'" y2="'+Y(mn)+'" stroke="'+AXIS+'" stroke-width="1"/>';
+  s+='<text x="'+(padL-7)+'" y="'+(Y(mx)+4)+'" text-anchor="end" font-size="'+fs+'" fill="'+MUT+'">'+fmt(mx)+'</text>';
+  s+='<text x="'+(padL-7)+'" y="'+(Y(mn)+4)+'" text-anchor="end" font-size="'+fs+'" fill="'+MUT+'">0</text>';
+  var step=Math.max(1,Math.ceil(n*38/W));
+  years.forEach(function(a,i){
+    if(i%step===0||a===state.annee||i===n-1)
+      s+='<text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="middle" font-size="'+fs+'" font-weight="'+(a===state.annee?"600":"400")+'" fill="'+(a===state.annee?INK:MUT)+'">'+a+'</text>';
+  });
+  cats.forEach(function(c){
+    var pts=[];
+    years.forEach(function(a,i){if(vals[a][c]>0)pts.push([i,vals[a][c]])});
+    if(!pts.length)return;
+    if(pts.length>1){
+      s+='<polyline points="'+pts.map(function(p){return X(p[0])+","+Y(p[1])}).join(" ")+'" fill="none" stroke="'+catCol(c)+'" stroke-width="1.8" stroke-linejoin="round"/>';
+    }
+  });
+  var labels=endLabels.map(function(L){return {c:L.c,t:L.t,x:X(L.i)+7,y:Y(L.v)+4}}).sort(function(a,b){return a.y-b.y});
+  for(var j=1;j<labels.length;j++){if(labels[j].y-labels[j-1].y<12)labels[j].y=labels[j-1].y+12}
+  labels.forEach(function(L){s+='<text x="'+L.x+'" y="'+L.y+'" font-size="'+fs+'" fill="'+catCol(L.c)+'">'+L.t+'</text>'});
+  years.forEach(function(a,i){
+    var t=a+" — total "+fmt(cats.reduce(function(acc,c){return acc+vals[a][c]},0))+" MWh";
+    cats.forEach(function(c){if(vals[a][c]>0)t+=" | "+CATSHORT[c]+" "+fmt(vals[a][c])});
+    var half=n>1?iw/(n-1)/2:iw/2;
+    s+='<rect x="'+(X(i)-half)+'" y="'+padT+'" width="'+(half*2)+'" height="'+ih+'" fill="transparent" style="cursor:pointer" onclick="pickYear('+a+')"><title>'+t+'</title></rect>';
+  });
+  s+='</svg>';
+  el("enChart").innerHTML=s;
 }
 
 function renderDuration(){
@@ -832,7 +903,7 @@ function render(){
   renderFilters();
   setView();
   if(theme==="dark"){renderHero();renderDonut();renderChart();renderDurationDark();renderRegionsDark()}
-  else{renderLede();renderMultiples();renderRepartition();renderEvo();renderDuration();renderRegions()}
+  else{renderLede();renderMultiples();renderRepartition();renderEvo();renderEnergy();renderDuration();renderRegions()}
   renderMeta();
 }
 function applyCompact(){
