@@ -182,7 +182,7 @@ body.theme-dark svg{display:block}
       <h2>Panorama du parc</h2>
       <div id="mult"></div>
     </div>
-    <aside class="sn">Quatre voies à échelle zéro, réseaux sélectionnés ; touchez une année pour la sélectionner.</aside>
+    <aside class="sn">Quatre voies à échelle zéro ; touchez une année pour la sélectionner.</aside>
   </section>
   <section>
     <div class="main">
@@ -196,14 +196,14 @@ body.theme-dark svg{display:block}
       <h2>Évolution par réseau (MW)</h2>
       <div id="evoChart"></div>
     </div>
-    <aside class="sn">Étiquettes directes aux extrémités ; touchez une année pour la sélectionner.</aside>
+    <aside class="sn">Étiquettes directes aux extrémités des lignes.</aside>
   </section>
   <section>
     <div class="main">
       <h2>Énergie stockable par réseau (MWh)</h2>
       <div id="enChart"></div>
     </div>
-    <aside class="sn">Énergie stockable déclarée au registre, axes à base zéro ; touchez une année pour la sélectionner.</aside>
+    <aside class="sn">Énergie stockable déclarée au registre.</aside>
   </section>
   <section>
     <div class="main">
@@ -221,7 +221,7 @@ body.theme-dark svg{display:block}
   </section>
   <footer>
     Source : ODRÉ (opendata.reseaux-energies.fr) — « Registre national des installations de production et de stockage d'électricité », Stockage non hydraulique, batteries, millésimes 2017→2026. Classement : RTE → RPT · Enedis → RPD Enedis · tout autre GRD → RPD autres GRD.<br/>
-    Synchronisation API à l'ouverture puis toutes les 24 h ; photo des données embarquée.<br/>
+    Synchronisation API à l'ouverture puis toutes les 24 h ; photo embarquée.<br/>
     <em>Design d'après Edward Tufte, The Visual Display of Quantitative Information.</em>
   </footer>
 </template>
@@ -289,7 +289,7 @@ var DARKCOL={rpt:"#ff8a3d",rpdE:"#38b6ff",rpdA:"#2dd4bf"};
 var CATLAB={rpt:"RPT (RTE)",rpdE:"RPD Enedis",rpdA:"RPD autres GRD"};
 var CATSHORT={rpt:"RPT",rpdE:"RPD Enedis",rpdA:"RPD autres"};
 var INK="#111",MUT="#777777",AXIS="#555555",HAIR="#e6e6de";
-var TUF_SUB='Batteries raccordées aux réseaux français, registre ODRÉ. <b>RPT</b> : transport (RTE) · <b>RPD Enedis</b> : distribution (Enedis) · <b>RPD autres GRD</b> : autre gestionnaire.';
+var TUF_SUB='Batteries raccordées aux réseaux français, registre ODRÉ. <b>RPT</b> : transport (RTE) · <b>RPD Enedis</b> et <b>RPD autres GRD</b> : distribution.';
 var DARK_SUB='Registre national des installations (RTE / ODRÉ) — <b>RPT</b> · <b>RPD</b> · <b>RPD Enedis</b>';
 var ROWS=[],MODE="snapshot",MWDIV=SNAPSHOT.mwdiv||1000;
 var DUR_MIN_MW=100,DUR_MAX_H=8;
@@ -418,10 +418,11 @@ function renderLede(){
     +(dur!=null?', <b>'+fmtH(dur)+'</b> de stockage moyen':'')
     +(cur.mw>0?', dont '+fmt(100*rpdE/cur.mw)+' % relève du <b>RPD Enedis</b>':'')
     +'.';
-  var fresh=MODE==="live"?"":' <span class="fresh">(photo des données ODRÉ du '+new Date(SNAPSHOT.ts).toLocaleDateString("fr-FR")+')</span>';
+  var fresh=MODE==="live"?"":' <span class="fresh">(photo des données du '+new Date(SNAPSHOT.ts).toLocaleDateString("fr-FR")+')</span>';
   el("lede").innerHTML=s+fresh;
-  var syncTxt=MODE==="live"?"données synchronisées à l'ouverture":(MODE==="cache"?"cache du "+new Date(SNAPSHOT.ts).toLocaleDateString("fr-FR"):"photo du "+new Date(SNAPSHOT.ts).toLocaleDateString("fr-FR"));
-  el("ledeNote").innerHTML="Source : ODRÉ — « Registre national des installations de production et de stockage d'électricité », batteries. "+syncTxt+", resynchronisée à l'ouverture.<br/>Puissance : raccordement en décharge, à défaut en charge, à défaut installée.";
+  el("ledeNote").innerHTML="Source : ODRÉ — « Registre national des installations de production et de stockage d'électricité », batteries."
+    +(MODE==="live"?" Données synchronisées à l'ouverture.":"")
+    +"<br/>Puissance : raccordement en décharge, à défaut en charge, à défaut installée.";
 }
 
 function renderMultiples(){
@@ -510,7 +511,7 @@ function renderRepartition(){
   }else{
     el("rep").innerHTML='<p class="note">Aucune donnée pour ces filtres.</p>';
   }
-  el("repNote").innerHTML="Durée = énergie stockable / puissance raccordée, pondérée par installation ; tracée dès "+DUR_MIN_MW+" MW de parc, points &gt; "+DUR_MAX_H+" h écartés.";
+  el("repNote").innerHTML="Durée = énergie stockable / puissance, pondérée par installation ; dès "+DUR_MIN_MW+" MW de parc, points &gt; "+DUR_MAX_H+" h écartés.";
 }
 
 function textW(t,fs){
@@ -894,7 +895,7 @@ function renderMeta(){
     if(MODE==="live"){b.className="srcbadge src-live";b.textContent="Données ODRÉ synchronisées"}
     else{b.className="srcbadge src-snap";b.textContent="Photo ODRÉ du "+new Date(SNAPSHOT.ts).toLocaleDateString("fr-FR")}
   }else{
-    b.className="";b.textContent=(MODE==="live"?"Données ODRÉ synchronisées":"Photo des données réelles ODRÉ du "+new Date(SNAPSHOT.ts).toLocaleDateString("fr-FR"));
+    b.className="";b.textContent=(MODE==="live"?"Données synchronisées":"Photo ODRÉ du "+new Date(SNAPSHOT.ts).toLocaleDateString("fr-FR"));
   }
   el("lastUpdate").textContent=(MODE==="live"?"MàJ : ":"données au ")+(MODE==="live"?new Date().toLocaleString("fr-FR"):new Date(SNAPSHOT.ts).toLocaleString("fr-FR"));
 }
@@ -927,7 +928,7 @@ function refresh(){
     }catch(e){}
     if(!used)useSnapshot();
     el("banner").className="banner info";
-    el("banner").innerHTML="Aperçu : la synchronisation directe avec l'API ODRÉ est bloquée dans ce contexte. Les chiffres ci-dessous sont la <b>photo des données réelles ODRÉ</b> du "+new Date(SNAPSHOT.ts).toLocaleDateString("fr-FR")+". Ouvrez ce fichier dans un navigateur : il se synchronise automatiquement.";
+    el("banner").innerHTML="Aperçu : synchronisation API bloquée dans ce contexte ; les chiffres sont la <b>photo ODRÉ</b> du "+new Date(SNAPSHOT.ts).toLocaleDateString("fr-FR")+". Dans un navigateur, la page se synchronise automatiquement.";
     render();
   }).then(function(){btn.disabled=false});
 }
