@@ -753,7 +753,7 @@ function renderMultiples(){
   var iw=W-padL-padR;
   var H=panels.length*ph+(panels.length-1)*gap+padB;
   var X=function(i){return padL+(n===1?iw/2:i*iw/(n-1))};
-  var s='<svg width="'+W+'" height="'+H+'" role="img" aria-label="Vue d'ensemble par année : puissance raccordée, énergie stockable, installations, puissance moyenne par installation">';
+  var s='<svg width="'+W+'" height="'+H+'" role="img" aria-label="Vue d’ensemble par année : puissance raccordée, énergie stockable, installations, puissance moyenne par installation">';
   panels.forEach(function(p,pi){
     var mx=Math.max.apply(null,p.v);
     var top=pi*(ph+gap),y0=top+ph-2,y1=top+14;
@@ -767,7 +767,7 @@ function renderMultiples(){
   years.forEach(function(a,i){
     var half=n>1?iw/(n-1)/2:iw/2;
     var tips=[];panels.forEach(function(p){tips.push(p.t.split(" (")[0]+" "+p.lab(p.v[i]))});
-    s+='<rect x="'+(X(i)-half)+'" y="0" width="'+(half*2)+'" height="'+(H-padB+6)+'" fill="transparent" style="cursor:pointer" onclick="pickYear('+a+')"><title>'+a+' — '+tips.join(' · ')+'</title></rect>';
+    s+='<rect x="'+(X(i)-half)+'" y="0" width="'+(half*2)+'" height="'+(H-padB+6)+'" fill="transparent" style="cursor:pointer" onclick="pickYear('+a+')"><title>'+a+' · '+tips.join(' · ')+'</title></rect>';
   });
   var ay=H-padB+13;
   var step=Math.max(1,Math.ceil(n*40/W));
@@ -981,7 +981,7 @@ function renderDuration(){
     series.forEach(function(sr){sr.pts.forEach(function(p){if(p.a===a)tip+=(tip?" | ":"")+CATSHORT[sr.c]+" : "+fmtH(p.h)})});
     if(!tip)return;
     var half=n>1?iw/(n-1)/2:iw/2;
-    s+='<rect x="'+(X(i)-half)+'" y="'+padT+'" width="'+(half*2)+'" height="'+ih+'" fill="transparent" style="cursor:pointer" onclick="pickYear('+a+')"><title>'+a+' — '+tip+'</title></rect>';
+    s+='<rect x="'+(X(i)-half)+'" y="'+padT+'" width="'+(half*2)+'" height="'+ih+'" fill="transparent" style="cursor:pointer" onclick="pickYear('+a+')"><title>'+a+' · '+tip+'</title></rect>';
   });
   var labels=endDurLabels.map(function(L){
     return {c:L.c,t:L.t,x:X(years.indexOf(L.a))+7,y:Y(L.v)+4};
@@ -1023,7 +1023,7 @@ function renderRegions(){
     var y=padT+rowH*i+rowH/2;
     s+='<text x="'+(padL-9)+'" y="'+(y+4)+'" text-anchor="end" font-size="'+fs+'" fill="'+INK+'">'+esc(d[0])+'</text>';
     s+='<line x1="'+padL+'" y1="'+y+'" x2="'+X(d[1])+'" y2="'+y+'" stroke="#d0d0c8" stroke-width="1"/>';
-    s+='<circle cx="'+X(d[1])+'" cy="'+y+'" r="3" fill="'+INK+'"><title>'+esc(d[0])+' — '+fmt(d[1])+' MW</title></circle>';
+    s+='<circle cx="'+X(d[1])+'" cy="'+y+'" r="3" fill="'+INK+'"><title>'+esc(d[0])+', '+fmt(d[1])+' MW</title></circle>';
     s+='<text x="'+(X(d[1])+7)+'" y="'+(y+4)+'" font-size="'+fs+'" fill="'+INK+'">'+fmt(d[1])+'</text>';
   });
   var ay=padT+rowH*list.length+9;
@@ -1214,7 +1214,7 @@ function renderDurationDark(){
     var seg=[];
     sr.pts.forEach(function(p,i){
       if(p.h!=null){seg.push(X(i)+","+Y(p.h*scale));
-        s+='<circle cx="'+X(i)+'" cy="'+Y(p.h*scale)+'" r="3.5" fill="#0d1526" stroke="'+catCol(sr.c)+'" stroke-width="2"><title>'+p.a+' — '+CATLAB[sr.c]+' : '+fmtH(p.h*scale)+'</title></circle>';}
+        s+='<circle cx="'+X(i)+'" cy="'+Y(p.h*scale)+'" r="3.5" fill="#0d1526" stroke="'+catCol(sr.c)+'" stroke-width="2"><title>'+p.a+' · '+CATLAB[sr.c]+' : '+fmtH(p.h*scale)+'</title></circle>';}
       else{if(seg.length>1)s+='<polyline points="'+seg.join(" ")+'" fill="none" stroke="url(#d'+sr.c+')" stroke-width="5" stroke-opacity=".22" stroke-linecap="round" stroke-linejoin="round"/><polyline points="'+seg.join(" ")+'" fill="none" stroke="'+catCol(sr.c)+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';seg=[];}
     });
     if(seg.length>1)s+='<polyline points="'+seg.join(" ")+'" fill="none" stroke="url(#d'+sr.c+')" stroke-width="5" stroke-opacity=".22" stroke-linecap="round" stroke-linejoin="round"/><polyline points="'+seg.join(" ")+'" fill="none" stroke="'+catCol(sr.c)+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
