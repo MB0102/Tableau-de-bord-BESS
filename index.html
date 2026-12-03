@@ -461,7 +461,6 @@ body.theme-classique svg{display:block}
   <header class="top">
     <div>
       <h1>Parc de stockage par batteries en France</h1>
-      <div class="sub" id="subLine"></div>
     </div>
     <div class="meta">
       <span id="srcBadge"></span>
@@ -594,7 +593,6 @@ var CLSCOL={rpt:"#ff8a3d",rpdE:"#38b6ff",rpdA:"#2dd4bf"};
 var CATLAB={rpt:"RPT (RTE)",rpdE:"RPD Enedis",rpdA:"RPD autres GRD"};
 var CATSHORT={rpt:"RPT",rpdE:"RPD Enedis",rpdA:"RPD autres"};
 var INK="#111",MUT="#777777",AXIS="#555555",HAIR="#e6e6de";
-var SUB='Registre ODRÉ, batteries raccordées. <b>RPT</b> : transport (RTE) · <b>RPD Enedis</b> et <b>RPD autres GRD</b> : distribution.';
 var ROWS=[],MODE="snapshot",MWDIV=SNAPSHOT.mwdiv||1000;
 var DUR_MIN_MW=100,DUR_MAX_H=8;
 var state={annee:null,cats:{rpt:true,rpdE:true,rpdA:true}};
@@ -668,7 +666,6 @@ function durSeries(cat){
 function applyTheme(){
   document.body.className="theme-"+theme;
   el("themeBtn").textContent=theme==="tufte"?"Version classique":"Version Tufte";
-  el("subLine").innerHTML=SUB;
 }
 function toggleTheme(){
   theme=theme==="tufte"?"classique":"tufte";
