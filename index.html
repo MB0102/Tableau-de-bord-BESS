@@ -746,6 +746,7 @@ function renderMultiples(){
     var top=pi*(ph+gap),y0=top+ph-2,y1=top+14;
     var Y=function(v){return y0-(y0-y1)*(mx>0?v/mx:0)};
     s+='<text x="0" y="'+(y1-2)+'" font-size="'+fs+'" fill="'+MUT+'">'+p.t+'</text>';
+    s+='<text x="0" y="'+(y0+4)+'" font-size="'+fs+'" fill="'+MUT+'">0</text>';
     var pts=[];p.v.forEach(function(v,i){pts.push(Math.round(X(i)*10)/10+','+Math.round(Y(v)*10)/10)});
     s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+INK+'" stroke-width="1.6" stroke-linejoin="round"/>';
     var lv=p.v[n-1]||0;
@@ -1051,7 +1052,7 @@ function renderHero(){
   });
   el("heroSplit").innerHTML=segs||'<i style="width:100%;background:#18253a"></i>';
   el("heroCats").innerHTML=labels;
-  el("metricNote").innerHTML="Puissance retenue : raccordement en décharge, sinon en charge, sinon installée. Durée = énergie stockable / puissance, dès "+DUR_MIN_MW+" MW de parc ; au-delà de "+DUR_MAX_H+" h, valeur ignorée.";
+  el("metricNote").innerHTML="Puissance retenue : raccordement en décharge, sinon en charge, sinon installée.";
 }
 
 function renderDonut(){
