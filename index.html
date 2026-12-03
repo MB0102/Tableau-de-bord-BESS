@@ -500,6 +500,12 @@ body.theme-classique svg{display:block}
   </section>
   <section>
     <div class="main">
+      <h2 id="regionsTitle">Top 5 des régions</h2>
+      <div id="regions"></div>
+    </div>
+  </section>
+  <section>
+    <div class="main">
       <h2>Évolution (MW)</h2>
       <div id="evoChart"></div>
     </div>
@@ -515,12 +521,6 @@ body.theme-classique svg{display:block}
     <div class="main">
       <h2>Durée moyenne (h)</h2>
       <div id="durChart"></div>
-    </div>
-  </section>
-  <section>
-    <div class="main">
-      <h2 id="regionsTitle">Top 5 des régions</h2>
-      <div id="regions"></div>
     </div>
   </section>
   <footer>
@@ -554,6 +554,11 @@ body.theme-classique svg{display:block}
       </div>
     </section>
 
+    <section class="panel reg">
+      <h2 id="regionsTitle">Top 5 des régions</h2>
+      <div id="regions"></div>
+    </section>
+
     <section class="panel evo">
       <h2 id="evoTitle">Évolution par année (MW) · cliquez sur une année pour la sélectionner</h2>
       <div id="chart"></div>
@@ -574,10 +579,6 @@ body.theme-classique svg{display:block}
       <div id="durChart"></div>
     </section>
 
-    <section class="panel reg">
-      <h2 id="regionsTitle">Top 5 des régions</h2>
-      <div id="regions"></div>
-    </section>
   </div>
 
 </template>
@@ -601,7 +602,7 @@ var theme="tufte";
 function el(id){return document.getElementById(id)}
 function fmt(n){return new Intl.NumberFormat("fr-FR").format(Math.round(n))}
 function fmt1(n){return new Intl.NumberFormat("fr-FR",{maximumFractionDigits:1}).format(n)}
-function fmtH(x){return fmt1(x)+" h"}
+function fmtH(x){return fmt1(x)+" h"}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 function catCol(c){return theme==="classique"?CLSCOL[c]:TUFCOL[c]}
 function catOf(g){g=(g||"").toLowerCase();if(g.indexOf("rte")>=0)return "rpt";if(g.indexOf("enedis")>=0)return "rpdE";return "rpdA"}
@@ -711,13 +712,13 @@ function renderLede(){
   var rpdE=catAgg(rows,"rpdE").mw;
   var d=prev?cur.mw-prev.mw:0;
   var delta=prev
-    ?' ('+(d>=0?"+":"\u2212")+fmt(Math.abs(d))+' MW vs '+prevA+')'
+    ?' ('+(d>=0?"+":"\u2212")+fmt(Math.abs(d))+' MW vs '+prevA+')'
     :' (première année du registre)';
-  var s='En <b>'+state.annee+'</b>, <span class="bignum">'+fmt(cur.mw)+'</span> MW de batteries sont raccordés aux réseaux français'+delta+'. '
-    +fmt(cur.nb)+' installations'
-    +(cur.en>0?', '+fmt(cur.en/1000)+' MWh d\u2019énergie stockable':'')
+  var s='En <b>'+state.annee+'</b>, <span class="bignum">'+fmt(cur.mw)+'</span> MW de batteries sont raccordés aux réseaux français'+delta+'. '
+    +fmt(cur.nb)+' installations'
+    +(cur.en>0?', '+fmt(cur.en/1000)+' MWh d\u2019énergie stockable':'')
     +(dur!=null?', <b>'+fmtH(dur)+'</b> de stockage moyen':'')
-    +(cur.mw>0?', dont '+fmt(100*rpdE/cur.mw)+' % relève du <b>RPD Enedis</b>':'')
+    +(cur.mw>0?', dont '+fmt(100*rpdE/cur.mw)+' % relève du <b>RPD Enedis</b>':'')
     +'.';
   el("lede").innerHTML=s;
 }
