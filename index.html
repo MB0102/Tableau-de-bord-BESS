@@ -334,7 +334,8 @@ body.theme-tufte .btn:hover{border-color:#111}
 body.theme-tufte .btn[disabled]{opacity:.45;cursor:wait}
 body.theme-tufte .banner{display:none;margin:14px 0 0;padding-top:9px;border-top:1px solid #dcdcd4;font-size:13px;color:#666;font-style:italic;line-height:1.55;max-width:70ch}
 body.theme-tufte .banner.info{display:block}
-body.theme-tufte .controls{display:flex;gap:16px 30px;flex-wrap:wrap;align-items:baseline;margin:22px 0 4px}
+body.theme-tufte .controls{display:flex;flex-direction:column;gap:10px;align-items:flex-start;margin:22px 0 4px}
+body.theme-tufte .ctlrow{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 body.theme-tufte .microlab{font-size:13px;color:#666;font-variant:small-caps;letter-spacing:.05em}
 body.theme-tufte .chips{display:inline-flex;gap:0 8px;flex-wrap:wrap}
 body.theme-tufte .ybtn{font:inherit;font-size:14.5px;color:#8a8a82;background:none;border:none;border-bottom:2px solid transparent;padding:1px 3px;cursor:pointer;font-variant-numeric:tabular-nums}
@@ -392,7 +393,9 @@ body.theme-classique .src-snap{background:rgba(56,182,255,.12);color:#7cc9ff;bor
 body.theme-classique .banner{display:none;margin:12px 0 0;font-size:12.5px;border-radius:12px;padding:10px 14px;line-height:1.5}
 body.theme-classique .banner.info{display:block;background:rgba(56,182,255,.08);color:#9fdcff;border:1px solid rgba(56,182,255,.28)}
 body.theme-classique .banner b{color:#d9ecff}
-body.theme-classique .controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 2px}
+body.theme-classique .controls{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:16px 0 2px}
+body.theme-classique .ctlrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+body.theme-classique .ctlrow .microlab{flex-basis:auto}
 body.theme-classique .microlab{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--faint);flex-basis:100%}
 @media (min-width:700px){body.theme-classique .microlab{flex-basis:auto}}
 body.theme-classique .chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -473,8 +476,8 @@ body.theme-classique svg{display:block}
   <div id="banner" class="banner"></div>
 
   <div class="controls">
-    <span class="microlab">Année</span><span class="chips" id="yearChips"></span>
-    <span class="microlab">Réseau</span><span class="chips" id="catChips"></span>
+    <div class="ctlrow"><span class="microlab">Année</span><span class="chips" id="yearChips"></span></div>
+    <div class="ctlrow"><span class="microlab">Réseau</span><span class="chips" id="catChips"></span></div>
   </div>
 
   <div id="view"></div>
