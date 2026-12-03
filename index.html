@@ -733,10 +733,10 @@ function renderMultiples(){
   var ags=years.map(function(a){return agg(filtered(a))});
   var mws=ags.map(function(g){return g.mw}),nbs=ags.map(function(g){return g.nb});
   var panels=[
-    {t:"Puissance (MW)",v:mws,lab:function(v){return fmt(v)+" MW"}},
-    {t:"Énergie stockable (MWh)",v:ags.map(function(g){return g.en/1000}),lab:function(v){return fmt(v)+" MWh"}},
+    {t:"Puissance",v:mws,lab:function(v){return fmt(v)+" MW"}},
+    {t:"Énergie stockable",v:ags.map(function(g){return g.en/1000}),lab:function(v){return fmt(v)+" MWh"}},
     {t:"Installations",v:nbs,lab:function(v){return fmt(v)}},
-    {t:"MW / installation",v:mws.map(function(m,i){return nbs[i]>0?m/nbs[i]:0}),lab:function(v){return fmt1(v)+" MW/inst."}}
+    {t:"Par installation",v:mws.map(function(m,i){return nbs[i]>0?m/nbs[i]:0}),lab:function(v){return fmt1(v)+" MW/inst."}}
   ];
   var padL=0;panels.forEach(function(p){padL=Math.max(padL,Math.ceil(textW(p.t,fs))+26)});
   var padR=0;panels.forEach(function(p){padR=Math.max(padR,Math.ceil(textW(p.lab(p.v[n-1]||0),fs))+12)});
