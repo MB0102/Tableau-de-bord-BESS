@@ -494,26 +494,26 @@ body.theme-classique svg{display:block}
   </section>
   <section>
     <div class="main">
-      <h2 id="repTitle">Répartition par réseau</h2>
+      <h2 id="repTitle">Répartition</h2>
       <div id="rep"></div>
     </div>
   </section>
   <section>
     <div class="main">
-      <h2>Évolution par réseau (MW)</h2>
+      <h2>Évolution (MW)</h2>
       <div id="evoChart"></div>
     </div>
     <aside class="sn"></aside>
   </section>
   <section>
     <div class="main">
-      <h2>Énergie stockable par réseau (MWh)</h2>
+      <h2>Énergie stockable (MWh)</h2>
       <div id="enChart"></div>
     </div>
   </section>
   <section>
     <div class="main">
-      <h2>Durée moyenne par réseau (h)</h2>
+      <h2>Durée moyenne (h)</h2>
       <div id="durChart"></div>
     </div>
   </section>
@@ -547,7 +547,7 @@ body.theme-classique svg{display:block}
     </section>
 
     <section class="panel dcard">
-      <h2 id="donutTitle">Répartition par réseau</h2>
+      <h2 id="donutTitle">Répartition</h2>
       <div class="donutwrap">
         <div id="donut"></div>
         <div id="donutLegend" style="flex:1;min-width:150px"></div>
@@ -570,7 +570,7 @@ body.theme-classique svg{display:block}
     </section>
 
     <section class="panel dur">
-      <h2>Durée moyenne par réseau (h)</h2>
+      <h2>Durée moyenne (h)</h2>
       <div id="durChart"></div>
     </section>
 
@@ -768,7 +768,7 @@ function renderMultiples(){
 
 function renderRepartition(){
   var rows=filtered(state.annee),cats=activeCats(),ag0=agg(rows),tot=ag0.mw,totNb=ag0.nb,totEn=ag0.en/1000;
-  el("repTitle").textContent="Répartition par réseau ("+state.annee+")";
+  el("repTitle").textContent="Répartition ("+state.annee+")";
   var WRep=chartWidth("rep",880);
   var tier=WRep>=880?2:(WRep>=640?1:0);
   var showDur=tier>0;
@@ -843,7 +843,7 @@ function renderEvo(){
   var iw=W-padL-padR,ih=H-padT-padB,n=years.length;
   var X=function(i){return padL+(n===1?iw/2:i*iw/(n-1))};
   var Y=function(v){return padT+ih-ih*(v-mn)/(mx-mn||1)};
-  var s='<svg width="'+W+'" height="'+H+'" role="img" aria-label="Évolution de la puissance raccordée par réseau">';
+  var s='<svg width="'+W+'" height="'+H+'" role="img" aria-label="Évolution de la puissance raccordée">';
   s+='<line x1="'+padL+'" y1="'+Y(mx)+'" x2="'+padL+'" y2="'+Y(mn)+'" stroke="'+AXIS+'" stroke-width="1"/>';
   s+='<text x="'+(padL-7)+'" y="'+(Y(mx)+4)+'" text-anchor="end" font-size="'+fs+'" fill="'+MUT+'">'+axNum(mx)+'</text>';
   s+='<text x="'+(padL-7)+'" y="'+(Y(mn)+4)+'" text-anchor="end" font-size="'+fs+'" fill="'+MUT+'">'+axNum(mn)+'</text>';
@@ -898,7 +898,7 @@ function renderEnergy(){
   var iw=W-padL-padR,ih=H-padT-padB,n=years.length;
   var X=function(i){return padL+(n===1?iw/2:i*iw/(n-1))};
   var Y=function(v){return padT+ih-ih*(v-mn)/(mx-mn||1)};
-  var s='<svg width="'+W+'" height="'+H+'" role="img" aria-label="Évolution de l\u2019énergie stockable par réseau">';
+  var s='<svg width="'+W+'" height="'+H+'" role="img" aria-label="Évolution de l\u2019énergie stockable">';
   s+='<line x1="'+padL+'" y1="'+Y(mx)+'" x2="'+padL+'" y2="'+Y(mn)+'" stroke="'+AXIS+'" stroke-width="1"/>';
   s+='<text x="'+(padL-7)+'" y="'+(Y(mx)+4)+'" text-anchor="end" font-size="'+fs+'" fill="'+MUT+'">'+fmt(mx)+'</text>';
   s+='<text x="'+(padL-7)+'" y="'+(Y(mn)+4)+'" text-anchor="end" font-size="'+fs+'" fill="'+MUT+'">0</text>';
@@ -948,7 +948,7 @@ function renderDuration(){
   var iw=W-padL-padR,ih=H-padT-padB,n=years.length;
   var X=function(i){return padL+(n===1?iw/2:i*iw/(n-1))};
   var Y=function(v){return padT+ih-ih*(v-mn)/(mx-mn||1)};
-  var s='<svg width="'+W+'" height="'+H+'" role="img" aria-label="Durée moyenne des batteries par réseau">';
+  var s='<svg width="'+W+'" height="'+H+'" role="img" aria-label="Durée moyenne des batteries">';
   s+='<line x1="'+padL+'" y1="'+Y(mx)+'" x2="'+padL+'" y2="'+Y(mn)+'" stroke="'+AXIS+'" stroke-width="1"/>';
   s+='<text x="'+(padL-7)+'" y="'+(Y(mx)+4)+'" text-anchor="end" font-size="'+fs+'" fill="'+MUT+'">'+fmt1(mx)+'</text>';
   s+='<text x="'+(padL-7)+'" y="'+(Y(mn)+4)+'" text-anchor="end" font-size="'+fs+'" fill="'+MUT+'">0</text>';
@@ -1058,7 +1058,7 @@ function renderHero(){
 function renderDonut(){
   var rows=filtered(state.annee),tot=agg(rows).mw;
   var parts=activeCats().map(function(c){return [CATLAB[c],catAgg(rows,c).mw,catCol(c)]}).filter(function(p){return p[1]>0});
-  el("donutTitle").textContent="Répartition par réseau ("+state.annee+")";
+  el("donutTitle").textContent="Répartition ("+state.annee+")";
   var cx=90,cy=90,r=66,s='<svg viewBox="0 0 180 180" width="180" height="180">';
   if(tot>0){
     var a=-90;
