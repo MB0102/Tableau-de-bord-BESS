@@ -746,7 +746,7 @@ function renderMultiples(){
     var top=pi*(ph+gap),y0=top+ph-2,y1=top+14;
     var Y=function(v){return y0-(y0-y1)*(mx>0?v/mx:0)};
     s+='<text x="0" y="'+(y1-2)+'" font-size="'+fs+'" fill="'+MUT+'">'+p.t+'</text>';
-    s+='<text x="0" y="'+(y0+4)+'" font-size="'+fs+'" fill="'+MUT+'">0</text>';
+    s+='<text x="'+(padL-7)+'" y="'+(y0+4)+'" text-anchor="end" font-size="'+fs+'" fill="'+MUT+'">0</text>';
     var pts=[];p.v.forEach(function(v,i){pts.push(Math.round(X(i)*10)/10+','+Math.round(Y(v)*10)/10)});
     s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+INK+'" stroke-width="1.6" stroke-linejoin="round"/>';
     var lv=p.v[n-1]||0;
