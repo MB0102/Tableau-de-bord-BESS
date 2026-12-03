@@ -485,7 +485,6 @@ body.theme-classique svg{display:block}
     <div class="main">
       <div id="lede"></div>
     </div>
-    <aside class="sn" id="ledeNote"></aside>
   </section>
   <section>
     <div class="main">
@@ -525,6 +524,7 @@ body.theme-classique svg{display:block}
     </div>
   </section>
   <footer>
+    <small>Puissance retenue : raccordement en décharge, sinon en charge, sinon installée.</small><br/>
     <em>Design d'après Edward Tufte (Visual Display of Quantitative Information), bâti sur Tufte CSS (github.com/edwardtufte/tufte-css).</em>
   </footer>
 </template>
@@ -720,7 +720,6 @@ function renderLede(){
     +(cur.mw>0?', dont '+fmt(100*rpdE/cur.mw)+' % relève du <b>RPD Enedis</b>':'')
     +'.';
   el("lede").innerHTML=s;
-  el("ledeNote").innerHTML="Source ODRÉ, registre national des installations de production et de stockage (batteries).<br/>Puissance retenue : raccordement en décharge, sinon en charge, sinon installée.";
 }
 
 function renderMultiples(){
