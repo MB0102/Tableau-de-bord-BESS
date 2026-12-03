@@ -492,14 +492,12 @@ body.theme-classique svg{display:block}
       <h2>Panorama du parc</h2>
       <div id="mult"></div>
     </div>
-    <aside class="sn">Chaque courbe part de zéro ; cliquez sur une année pour la sélectionner.</aside>
   </section>
   <section>
     <div class="main">
       <h2 id="repTitle">Répartition par réseau</h2>
       <div id="rep"></div>
     </div>
-    <aside class="sn" id="repNote"></aside>
   </section>
   <section>
     <div class="main">
@@ -513,25 +511,21 @@ body.theme-classique svg{display:block}
       <h2>Énergie stockable par réseau (MWh)</h2>
       <div id="enChart"></div>
     </div>
-    <aside class="sn">Somme déclarée au registre ; la durée moyenne (section suivante) = énergie / puissance.</aside>
   </section>
   <section>
     <div class="main">
       <h2>Durée moyenne par réseau (h)</h2>
       <div id="durChart"></div>
     </div>
-    <aside class="sn" id="durStats"></aside>
   </section>
   <section>
     <div class="main">
-      <h2 id="regionsTitle">Classement des régions</h2>
+      <h2 id="regionsTitle">Top 5 des régions</h2>
       <div id="regions"></div>
     </div>
-    <aside class="sn">Top 7, même échelle pour toutes les régions (zéro inclus).</aside>
   </section>
   <footer>
-    Source : ODRÉ (opendata.reseaux-energies.fr), registre national des installations de production et de stockage, batteries, 2017→2026 · photo ODRÉ embarquée ; synchronisation API à l'ouverture puis toutes les 24 h.<br/>
-    <em>Design d'après Edward Tufte (VDQI), bâti sur Tufte CSS (github.com/edwardtufte/tufte-css).</em>
+    <em>Design d'après Edward Tufte (Visual Display of Quantitative Information), bâti sur Tufte CSS (github.com/edwardtufte/tufte-css).</em>
   </footer>
 </template>
 
@@ -578,18 +572,14 @@ body.theme-classique svg{display:block}
     <section class="panel dur">
       <h2>Durée moyenne par réseau (h)</h2>
       <div id="durChart"></div>
-      <div id="durStats" class="note"></div>
     </section>
 
     <section class="panel reg">
-      <h2 id="regionsTitle">Classement des régions</h2>
+      <h2 id="regionsTitle">Top 5 des régions</h2>
       <div id="regions"></div>
     </section>
   </div>
 
-  <footer>
-    Source : <b>ODRÉ</b> (opendata.reseaux-energies.fr), registre national des installations de production et de stockage, batteries, 2017→2026 · photo ODRÉ embarquée ; synchronisation API à l'ouverture puis toutes les 24 h.
-  </footer>
 </template>
 
 <script>
@@ -818,7 +808,6 @@ function renderRepartition(){
   }else{
     el("rep").innerHTML='<p class="note">Aucune donnée pour ces filtres.</p>';
   }
-  el("repNote").innerHTML="Parts et totaux sur les réseaux sélectionnés.";
 }
 function textW(t,fs){
   try{
@@ -998,16 +987,13 @@ function renderDuration(){
     var d=durOf(rows.filter(function(r){return r.c===c}));
     if(d!=null)parts.push(CATSHORT[c]+" : "+fmtH(d));
   });
-  el("durStats").innerHTML=durT!=null
-    ?"Durée moyenne pondérée "+state.annee+" : <b>"+fmtH(durT)+"</b>"+(parts.length?" · "+parts.join(" · "):"")+"<br/>Durée = énergie stockable / puissance, dès "+DUR_MIN_MW+" MW de parc ; au-delà de "+DUR_MAX_H+" h, valeur ignorée."
-    :"Durée non calculable : parc &lt; "+DUR_MIN_MW+" MW ou énergie peu renseignée.";
 }
 
 function renderRegions(){
   var byReg={};
   filtered(state.annee).forEach(function(r){byReg[r.r]=(byReg[r.r]||0)+r.pw});
-  var list=Object.keys(byReg).map(function(r){return [r,byReg[r]/MWDIV]}).sort(function(a,b){return b[1]-a[1]}).slice(0,7);
-  el("regionsTitle").textContent="Classement des régions "+state.annee+" (MW)";
+  var list=Object.keys(byReg).map(function(r){return [r,byReg[r]/MWDIV]}).sort(function(a,b){return b[1]-a[1]}).slice(0,5);
+  el("regionsTitle").textContent="Top 5 des régions "+state.annee+" (MW)";
   if(!list.length){el("regions").innerHTML='<p class="note">Aucune donnée pour ces filtres.</p>';return}
   var W=chartWidth("regions",880),mob=W<640;
   var fs=mob?11.5:12.5;
@@ -1018,7 +1004,7 @@ function renderRegions(){
   var H=padT+rowH*list.length+26;
   var iw=W-padL-padR;
   var X=function(v){return padL+iw*v/mx};
-  var s='<svg width="'+W+'" height="'+H+'" role="img" aria-label="Classement des régions par puissance raccordée">';
+  var s='<svg width="'+W+'" height="'+H+'" role="img" aria-label="Top 5 des régions par puissance raccordée">';
   list.forEach(function(d,i){
     var y=padT+rowH*i+rowH/2;
     s+='<text x="'+(padL-9)+'" y="'+(y+4)+'" text-anchor="end" font-size="'+fs+'" fill="'+INK+'">'+esc(d[0])+'</text>';
@@ -1229,18 +1215,14 @@ function renderDurationDark(){
     var cp=0,ce=0;rows.forEach(function(r){if(r.c===c){cp+=r.pw;ce+=r.en}});
     return (cp/MWDIV)>=DUR_MIN_MW&&(ce/cp*scale)<=DUR_MAX_H?'<span><span class="dot" style="background:'+catCol(c)+'"></span>'+CATLAB[c]+' <b>'+fmtH(ce/cp*scale)+'</b></span>':null;
   }).filter(Boolean):[];
-  el("durStats").innerHTML=ok?
-    "Durée moyenne pondérée "+state.annee+" : <b>"+fmtH(tot)+"</b>"+(parts.length?" · "+parts.join(" · "):"")+
-    "<br/>Durée = énergie stockable / puissance, dès "+DUR_MIN_MW+" MW de parc ; au-delà de "+DUR_MAX_H+" h, valeur ignorée."
-    :"Durée non calculable : parc &lt; "+DUR_MIN_MW+" MW ou énergie peu renseignée.";
 }
 
 function renderRegionsDark(){
   var byReg={};
   var mfield="pw";
   filtered(state.annee).forEach(function(r){byReg[r.r]=(byReg[r.r]||0)+r[mfield]});
-  var list=Object.keys(byReg).map(function(r){return [r,byReg[r]/MWDIV]}).sort(function(a,b){return b[1]-a[1]}).slice(0,7);
-  el("regionsTitle").textContent="Classement des régions "+state.annee+" (MW)";
+  var list=Object.keys(byReg).map(function(r){return [r,byReg[r]/MWDIV]}).sort(function(a,b){return b[1]-a[1]}).slice(0,5);
+  el("regionsTitle").textContent="Top 5 des régions "+state.annee+" (MW)";
   el("regions").innerHTML=list.length?list.map(function(d){
     return '<div class="hbar"><span>'+d[0]+'</span><span class="track"><i style="width:'+(100*d[1]/list[0][1])+'%"></i></span><b>'+fmt(d[1])+'</b></div>';
   }).join(""):'<div class="note">Aucune donnée pour ces filtres.</div>';
