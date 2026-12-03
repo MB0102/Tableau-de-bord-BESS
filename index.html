@@ -738,7 +738,7 @@ function renderMultiples(){
     {t:"Installations",v:nbs,lab:function(v){return fmt(v)}},
     {t:"MW / installation",v:mws.map(function(m,i){return nbs[i]>0?m/nbs[i]:0}),lab:function(v){return fmt1(v)+" MW/inst."}}
   ];
-  var padL=0;panels.forEach(function(p){padL=Math.max(padL,Math.ceil(textW(p.t,fs))+12)});
+  var padL=0;panels.forEach(function(p){padL=Math.max(padL,Math.ceil(textW(p.t,fs))+26)});
   var padR=0;panels.forEach(function(p){padR=Math.max(padR,Math.ceil(textW(p.lab(p.v[n-1]||0),fs))+12)});
   var ph=mob?58:78,gap=mob?12:16,padB=22;
   var iw=W-padL-padR;
