@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Parc de stockages batterie raccordés au réseau — RPT / RPD</title>
+<title>Parc de batteries de stockage raccordées au réseau (RPT / RPD)</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 
@@ -459,7 +459,7 @@ body.theme-classique svg{display:block}
 <div id="app">
   <header class="top">
     <div>
-      <h1>Parc de stockages batterie raccordés au réseau</h1>
+      <h1>Parc de batteries de stockage raccordées au réseau</h1>
       <div class="sub" id="subLine"></div>
     </div>
     <div class="meta">
@@ -473,7 +473,7 @@ body.theme-classique svg{display:block}
   <div id="banner" class="banner"></div>
 
   <div class="controls">
-    <span class="microlab">Millésime</span><span class="chips" id="yearChips"></span>
+    <span class="microlab">Année</span><span class="chips" id="yearChips"></span>
     <span class="microlab">Réseau</span><span class="chips" id="catChips"></span>
   </div>
 
@@ -492,7 +492,7 @@ body.theme-classique svg{display:block}
       <h2>Panorama du parc</h2>
       <div id="mult"></div>
     </div>
-    <aside class="sn">Échelle zéro ; touchez une année pour la sélectionner.</aside>
+    <aside class="sn">Chaque courbe part de zéro ; cliquez sur une année pour la sélectionner.</aside>
   </section>
   <section>
     <div class="main">
@@ -506,14 +506,14 @@ body.theme-classique svg{display:block}
       <h2>Évolution par réseau (MW)</h2>
       <div id="evoChart"></div>
     </div>
-    <aside class="sn">Étiquettes directes aux extrémités des lignes.</aside>
+    <aside class="sn"></aside>
   </section>
   <section>
     <div class="main">
       <h2>Énergie stockable par réseau (MWh)</h2>
       <div id="enChart"></div>
     </div>
-    <aside class="sn">Énergie stockable déclarée au registre.</aside>
+    <aside class="sn">Somme déclarée au registre ; la durée moyenne (section suivante) = énergie / puissance.</aside>
   </section>
   <section>
     <div class="main">
@@ -527,10 +527,10 @@ body.theme-classique svg{display:block}
       <h2 id="regionsTitle">Classement des régions</h2>
       <div id="regions"></div>
     </div>
-    <aside class="sn">Top 7, échelle commune à base zéro.</aside>
+    <aside class="sn">Top 7, même échelle pour toutes les régions (zéro inclus).</aside>
   </section>
   <footer>
-    Source : ODRÉ (opendata.reseaux-energies.fr), registre national des installations de production et de stockage — batteries, 2017→2026 · photo embarquée ; synchronisation API à l'ouverture puis toutes les 24 h.<br/>
+    Source : ODRÉ (opendata.reseaux-energies.fr), registre national des installations de production et de stockage, batteries, 2017→2026 · photo ODRÉ embarquée ; synchronisation API à l'ouverture puis toutes les 24 h.<br/>
     <em>Design d'après Edward Tufte (VDQI), bâti sur Tufte CSS (github.com/edwardtufte/tufte-css).</em>
   </footer>
 </template>
@@ -538,7 +538,7 @@ body.theme-classique svg{display:block}
 <template id="classique-view">
   <div class="bento">
     <section class="panel hero">
-      <div class="microlab"><span>Puissance raccordée</span> — millésime <span id="heroYear">…</span></div>
+      <div class="microlab"><span>Puissance raccordée</span> · année <span id="heroYear">…</span></div>
       <div style="margin-top:10px"><span class="big" id="heroMw">—</span><span class="unit">MW</span><span id="heroDelta"></span></div>
       <div class="herosub">
         <div><b id="heroNb">—</b><span class="hl">installations</span><span class="mini" id="heroNbD"></span></div>
@@ -561,7 +561,7 @@ body.theme-classique svg{display:block}
     </section>
 
     <section class="panel evo">
-      <h2 id="evoTitle">Évolution pluriannuelle (MW) · touchez une année pour la sélectionner</h2>
+      <h2 id="evoTitle">Évolution par année (MW) · cliquez sur une année pour la sélectionner</h2>
       <div id="chart"></div>
       <div class="legend">
         <span><span class="dot" style="background:var(--rpt)"></span>RPT (postes RTE)</span>
@@ -571,7 +571,7 @@ body.theme-classique svg{display:block}
     </section>
 
     <section class="panel evo">
-      <h2>Énergie stockable (MWh) · touchez une année pour la sélectionner</h2>
+      <h2>Énergie stockable (MWh) · cliquez sur une année pour la sélectionner</h2>
       <div id="enChartDark"></div>
     </section>
 
@@ -588,7 +588,7 @@ body.theme-classique svg{display:block}
   </div>
 
   <footer>
-    Source : <b>ODRÉ</b> (opendata.reseaux-energies.fr), registre national des installations de production et de stockage — batteries, 2017→2026 · photo embarquée ; synchronisation API à l'ouverture puis toutes les 24 h.
+    Source : <b>ODRÉ</b> (opendata.reseaux-energies.fr), registre national des installations de production et de stockage, batteries, 2017→2026 · photo ODRÉ embarquée ; synchronisation API à l'ouverture puis toutes les 24 h.
   </footer>
 </template>
 
@@ -603,7 +603,7 @@ var CLSCOL={rpt:"#ff8a3d",rpdE:"#38b6ff",rpdA:"#2dd4bf"};
 var CATLAB={rpt:"RPT (RTE)",rpdE:"RPD Enedis",rpdA:"RPD autres GRD"};
 var CATSHORT={rpt:"RPT",rpdE:"RPD Enedis",rpdA:"RPD autres"};
 var INK="#111",MUT="#777777",AXIS="#555555",HAIR="#e6e6de";
-var SUB='Registre ODRÉ, batteries raccordées — <b>RPT</b> : transport (RTE) · <b>RPD Enedis</b> et <b>RPD autres GRD</b> : distribution.';
+var SUB='Registre ODRÉ, batteries raccordées. <b>RPT</b> : transport (RTE) · <b>RPD Enedis</b> et <b>RPD autres GRD</b> : distribution.';
 var ROWS=[],MODE="snapshot",MWDIV=SNAPSHOT.mwdiv||1000;
 var DUR_MIN_MW=100,DUR_MAX_H=8;
 var state={annee:null,cats:{rpt:true,rpdE:true,rpdA:true}};
@@ -724,7 +724,7 @@ function renderLede(){
   var d=prev?cur.mw-prev.mw:0;
   var delta=prev
     ?' ('+(d>=0?"+":"\u2212")+fmt(Math.abs(d))+' MW vs '+prevA+')'
-    :' — premier millésime du registre';
+    :' (première année du registre)';
   var s='En <b>'+state.annee+'</b>, <span class="bignum">'+fmt(cur.mw)+'</span> MW de batteries sont raccordés aux réseaux français'+delta+'. '
     +fmt(cur.nb)+' installations'
     +(cur.en>0?', '+fmt(cur.en/1000)+' MWh d\u2019énergie stockable':'')
@@ -732,7 +732,7 @@ function renderLede(){
     +(cur.mw>0?', dont '+fmt(100*rpdE/cur.mw)+' % relève du <b>RPD Enedis</b>':'')
     +'.';
   el("lede").innerHTML=s;
-  el("ledeNote").innerHTML="Source ODRÉ, registre national des installations de production et de stockage (batteries).<br/>Puissance = raccordement en décharge, à défaut en charge, à défaut installée.";
+  el("ledeNote").innerHTML="Source ODRÉ, registre national des installations de production et de stockage (batteries).<br/>Puissance retenue : raccordement en décharge, sinon en charge, sinon installée.";
 }
 
 function renderMultiples(){
@@ -753,7 +753,7 @@ function renderMultiples(){
   var iw=W-padL-padR;
   var H=panels.length*ph+(panels.length-1)*gap+padB;
   var X=function(i){return padL+(n===1?iw/2:i*iw/(n-1))};
-  var s='<svg width="'+W+'" height="'+H+'" role="img" aria-label="Petits multiples : puissance raccordée, énergie stockable, installations, taille moyenne par installation">';
+  var s='<svg width="'+W+'" height="'+H+'" role="img" aria-label="Vue d'ensemble par année : puissance raccordée, énergie stockable, installations, puissance moyenne par installation">';
   panels.forEach(function(p,pi){
     var mx=Math.max.apply(null,p.v);
     var top=pi*(ph+gap),y0=top+ph-2,y1=top+14;
@@ -780,7 +780,7 @@ function renderMultiples(){
 
 function renderRepartition(){
   var rows=filtered(state.annee),cats=activeCats(),ag0=agg(rows),tot=ag0.mw,totNb=ag0.nb,totEn=ag0.en/1000;
-  el("repTitle").textContent="Répartition par réseau — millésime "+state.annee;
+  el("repTitle").textContent="Répartition par réseau ("+state.annee+")";
   var WRep=chartWidth("rep",880);
   var tier=WRep>=880?2:(WRep>=640?1:0);
   var showDur=tier>0;
@@ -813,7 +813,7 @@ function renderRepartition(){
   var durT=durOf(rows);
   if(body){
     body+='<tr class="tot"><td>Total</td><td class="spk">'+spark(null,INK)+'</td><td class="num">'+fmt(tot)+'</td><td class="num">'+(totEn>0?fmt(totEn):"—")+'</td><td class="num">100 %</td><td class="num">'+fmt(totNb)+'</td>'+(showDur?'<td class="num">'+(durT!=null?fmtH(durT):"—")+'</td>':'')+'</tr>';
-    var hdr=showDur?["Réseau","Tendance","MW","MWh","Part","Inst.","Durée"]:["Réseau","Tendance","MW","MWh","Part","Inst."];
+    var hdr=showDur?["Réseau","Tendance","MW","MWh","Part","Nb inst.","Durée"]:["Réseau","Tendance","MW","MWh","Part","Nb inst."];
     el("rep").innerHTML='<table><thead><tr>'+hdr.map(function(h,i){return i<2?'<th>'+h+'</th>':'<th class="num">'+h+'</th>'}).join('')+'</tr></thead><tbody>'+body+'</tbody></table>';
   }else{
     el("rep").innerHTML='<p class="note">Aucune donnée pour ces filtres.</p>';
@@ -877,7 +877,7 @@ function renderEvo(){
   for(var j=1;j<labels.length;j++){if(labels[j].y-labels[j-1].y<12)labels[j].y=labels[j-1].y+12}
   labels.forEach(function(L){s+='<text x="'+L.x+'" y="'+L.y+'" font-size="'+fs+'" fill="'+catCol(L.c)+'">'+L.t+'</text>'});
   years.forEach(function(a,i){
-    var t=a+" — total "+fmt(cats.reduce(function(acc,c){return acc+vals[a][c]},0))+" MW";
+    var t=a+" · total "+fmt(cats.reduce(function(acc,c){return acc+vals[a][c]},0))+" MW";
     cats.forEach(function(c){if(vals[a][c]>0)t+=" | "+CATSHORT[c]+" "+fmt(vals[a][c])});
     var half=n>1?iw/(n-1)/2:iw/2;
     s+='<rect x="'+(X(i)-half)+'" y="'+padT+'" width="'+(half*2)+'" height="'+ih+'" fill="transparent" style="cursor:pointer" onclick="pickYear('+a+')"><title>'+t+'</title></rect>';
@@ -932,7 +932,7 @@ function renderEnergy(){
   for(var j=1;j<labels.length;j++){if(labels[j].y-labels[j-1].y<12)labels[j].y=labels[j-1].y+12}
   labels.forEach(function(L){s+='<text x="'+L.x+'" y="'+L.y+'" font-size="'+fs+'" fill="'+catCol(L.c)+'">'+L.t+'</text>'});
   years.forEach(function(a,i){
-    var t=a+" — total "+fmt(cats.reduce(function(acc,c){return acc+vals[a][c]},0))+" MWh";
+    var t=a+" · total "+fmt(cats.reduce(function(acc,c){return acc+vals[a][c]},0))+" MWh";
     cats.forEach(function(c){if(vals[a][c]>0)t+=" | "+CATSHORT[c]+" "+fmt(vals[a][c])});
     var half=n>1?iw/(n-1)/2:iw/2;
     s+='<rect x="'+(X(i)-half)+'" y="'+padT+'" width="'+(half*2)+'" height="'+ih+'" fill="transparent" style="cursor:pointer" onclick="pickYear('+a+')"><title>'+t+'</title></rect>';
@@ -999,7 +999,7 @@ function renderDuration(){
     if(d!=null)parts.push(CATSHORT[c]+" : "+fmtH(d));
   });
   el("durStats").innerHTML=durT!=null
-    ?"Durée moyenne pondérée "+state.annee+" : <b>"+fmtH(durT)+"</b>"+(parts.length?" · "+parts.join(" · "):"")+"<br/>Énergie stockable / puissance ; dès "+DUR_MIN_MW+" MW de parc, points &gt; "+DUR_MAX_H+" h écartés."
+    ?"Durée moyenne pondérée "+state.annee+" : <b>"+fmtH(durT)+"</b>"+(parts.length?" · "+parts.join(" · "):"")+"<br/>Durée = énergie stockable / puissance, dès "+DUR_MIN_MW+" MW de parc ; au-delà de "+DUR_MAX_H+" h, valeur ignorée."
     :"Durée non calculable : parc &lt; "+DUR_MIN_MW+" MW ou énergie peu renseignée.";
 }
 
@@ -1007,7 +1007,7 @@ function renderRegions(){
   var byReg={};
   filtered(state.annee).forEach(function(r){byReg[r.r]=(byReg[r.r]||0)+r.pw});
   var list=Object.keys(byReg).map(function(r){return [r,byReg[r]/MWDIV]}).sort(function(a,b){return b[1]-a[1]}).slice(0,7);
-  el("regionsTitle").textContent="Classement des régions — "+state.annee+" (MW)";
+  el("regionsTitle").textContent="Classement des régions "+state.annee+" (MW)";
   if(!list.length){el("regions").innerHTML='<p class="note">Aucune donnée pour ces filtres.</p>';return}
   var W=chartWidth("regions",880),mob=W<640;
   var fs=mob?11.5:12.5;
@@ -1045,7 +1045,7 @@ function renderHero(){
   var pct=prev&&prev.mw>0?100*d/prev.mw:0;
   el("heroDelta").innerHTML=prev?
     '<span class="pill '+(d>0.5?"up":d<-0.5?"down":"flat")+'">'+(d>0.5?"▲":d<-0.5?"▼":"＝")+" "+fmt(Math.abs(d))+" MW ("+(d>=0?"+":"−")+fmt1(Math.abs(pct))+" %) vs "+prevA+'</span>':
-    '<span class="pill flat">premier millésime</span>';
+    '<span class="pill flat">première année</span>';
   el("heroNb").textContent=fmt(cur.nb);
   var dn=prev?cur.nb-prev.nb:0;
   el("heroNbD").innerHTML=prev?'<span class="mini" style="color:'+(dn>0?"var(--good)":dn<0?"var(--bad)":"var(--faint)")+'">'+(dn>0?"▲":"▼")+" "+fmt(Math.abs(dn))+'</span>':"&nbsp;";
@@ -1068,13 +1068,13 @@ function renderHero(){
   });
   el("heroSplit").innerHTML=segs||'<i style="width:100%;background:#18253a"></i>';
   el("heroCats").innerHTML=labels;
-  el("metricNote").innerHTML="Puissance = raccordement en décharge (puismaxrac), à défaut en charge, à défaut installée. Durée = énergie stockable / puissance, affichée dès "+DUR_MIN_MW+" MW de parc ; points &gt; "+DUR_MAX_H+" h écartés.";
+  el("metricNote").innerHTML="Puissance retenue : raccordement en décharge, sinon en charge, sinon installée. Durée = énergie stockable / puissance, dès "+DUR_MIN_MW+" MW de parc ; au-delà de "+DUR_MAX_H+" h, valeur ignorée.";
 }
 
 function renderDonut(){
   var rows=filtered(state.annee),tot=agg(rows).mw;
   var parts=activeCats().map(function(c){return [CATLAB[c],catAgg(rows,c).mw,catCol(c)]}).filter(function(p){return p[1]>0});
-  el("donutTitle").textContent="Répartition par réseau — "+state.annee;
+  el("donutTitle").textContent="Répartition par réseau ("+state.annee+")";
   var cx=90,cy=90,r=66,s='<svg viewBox="0 0 180 180" width="180" height="180">';
   if(tot>0){
     var a=-90;
@@ -1231,7 +1231,7 @@ function renderDurationDark(){
   }).filter(Boolean):[];
   el("durStats").innerHTML=ok?
     "Durée moyenne pondérée "+state.annee+" : <b>"+fmtH(tot)+"</b>"+(parts.length?" · "+parts.join(" · "):"")+
-    "<br/>Énergie stockable / puissance ; dès "+DUR_MIN_MW+" MW de parc, points &gt; "+DUR_MAX_H+" h écartés."
+    "<br/>Durée = énergie stockable / puissance, dès "+DUR_MIN_MW+" MW de parc ; au-delà de "+DUR_MAX_H+" h, valeur ignorée."
     :"Durée non calculable : parc &lt; "+DUR_MIN_MW+" MW ou énergie peu renseignée.";
 }
 
@@ -1240,7 +1240,7 @@ function renderRegionsDark(){
   var mfield="pw";
   filtered(state.annee).forEach(function(r){byReg[r.r]=(byReg[r.r]||0)+r[mfield]});
   var list=Object.keys(byReg).map(function(r){return [r,byReg[r]/MWDIV]}).sort(function(a,b){return b[1]-a[1]}).slice(0,7);
-  el("regionsTitle").textContent="Classement des régions — "+state.annee+" (MW)";
+  el("regionsTitle").textContent="Classement des régions "+state.annee+" (MW)";
   el("regions").innerHTML=list.length?list.map(function(d){
     return '<div class="hbar"><span>'+d[0]+'</span><span class="track"><i style="width:'+(100*d[1]/list[0][1])+'%"></i></span><b>'+fmt(d[1])+'</b></div>';
   }).join(""):'<div class="note">Aucune donnée pour ces filtres.</div>';
