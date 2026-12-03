@@ -1,11 +1,11 @@
-# Tableau de bord – Parc de stockage raccordé (RPT / RPD / RPD Enedis)
+# Tableau de bord – Parc de stockage raccordé (RPT / RPD)
 
 Un seul fichier HTML, **deux habillages** :
 
 - **Version Tufte** (par défaut) : redesign selon les principes d'Edward Tufte (*The Visual Display of Quantitative Information*) ;
-- **Version originale** (sombre) : le tableau de bord historique.
+- **Version classique** (sombre) : le tableau de bord historique.
 
-Le bouton en haut à droite (« Version originale » / « Version Tufte ») bascule entre les deux ; le choix est mémorisé (localStorage) et la sélection de millésime et de réseaux est conservée d'une version à l'autre. Les données, la métrique « puissance raccordée » et la synchronisation sont strictement identiques dans les deux habillages.
+Le bouton en haut à droite (« Version classique » / « Version Tufte ») bascule entre les deux ; le choix est mémorisé (localStorage) et la sélection de millésime et de réseaux est conservée d'une version à l'autre. Les données, la métrique « puissance raccordée » et la synchronisation sont strictement identiques dans les deux habillages.
 
 ## Ce que change la version Tufte
 
@@ -60,3 +60,4 @@ La puissance installée est parfois fausse ou surestimante (elle surestime le pa
 - Pas de carte : les données régionales sont présentées en classement (top 7).
 - La photo embarquée agrège par région et catégorie : appliquée ligne par ligne sur les données live, la garde « > 8 h » peut écarter légèrement d'autres points, d'où de possibles petites différences entre l'aperçu (photo) et le navigateur (live).
 - Aperçu intégré sur mobile : l'app peut rendre l'aperçu à une largeur desktop puis le réduire visuellement ; la page le détecte et se reformate en colonne unique. Ouvrir le fichier téléchargé dans un navigateur reste l'expérience de référence.
+

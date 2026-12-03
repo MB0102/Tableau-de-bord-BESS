@@ -4,15 +4,327 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="color-scheme" content="light dark"/>
-<title>Parc de stockages batterie raccordés au réseau — RPT / RPD / RPD Enedis</title>
+<title>Parc de stockages batterie raccordés au réseau — RPT / RPD</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 
+/* ===== Tufte CSS — github.com/edwardtufte/tufte-css (MIT) — typographie de base, scopée à .theme-tufte ; polices ET Book non embarquées ===== */
+.theme-tufte {
+    font-size: 15px;
+}
+.theme-tufte {
+    
+    margin-left: auto;
+    margin-right: auto;
+    
+    font-family: et-book, Palatino, "Palatino Linotype", "Palatino LT STD", "Book Antiqua", Georgia, serif;
+    background-color: #fffff8;
+    color: #111;
+    max-width: 1400px;
+    counter-reset: sidenote-counter;
+}
+.theme-tufte h1 {
+    font-weight: 400;
+    margin-top: 4rem;
+    margin-bottom: 1.5rem;
+    font-size: 3.2rem;
+    line-height: 1;
+}
+.theme-tufte h2 {
+    font-style: italic;
+    font-weight: 400;
+    margin-top: 2.1rem;
+    margin-bottom: 1.4rem;
+    font-size: 2.2rem;
+    line-height: 1;
+}
+.theme-tufte h3 {
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.7rem;
+    margin-top: 2rem;
+    margin-bottom: 1.4rem;
+    line-height: 1;
+}
+.theme-tufte hr {
+    display: block;
+    height: 1px;
+    width: 55%;
+    border: 0;
+    border-top: 1px solid #ccc;
+    margin: 1em 0;
+    padding: 0;
+}
+.theme-tufte p.subtitle {
+    font-style: italic;
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+    font-size: 1.8rem;
+    display: block;
+    line-height: 1;
+}
+.theme-tufte .numeral {
+    font-family: et-book-roman-old-style;
+}
+.theme-tufte .danger {
+    color: red;
+}
+.theme-tufte article {
+    padding: 5rem 0rem;
+}
+.theme-tufte section {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+}
+.theme-tufte p, .theme-tufte dl, .theme-tufte ol, .theme-tufte ul {
+    font-size: 1.4rem;
+    line-height: 2rem;
+}
+.theme-tufte p {
+    margin-top: 1.4rem;
+    margin-bottom: 1.4rem;
+    padding-right: 0;
+    vertical-align: baseline;
+}
+.theme-tufte sup {
+    line-height: 0;
+}
+.theme-tufte div.epigraph {
+    margin: 5em 0;
+}
+.theme-tufte div.epigraph > blockquote {
+    margin-top: 3em;
+    margin-bottom: 3em;
+}
+.theme-tufte div.epigraph > blockquote, .theme-tufte div.epigraph > blockquote > p {
+    font-style: italic;
+}
+.theme-tufte div.epigraph > blockquote > footer {
+    font-style: normal;
+}
+.theme-tufte div.epigraph > blockquote > footer > cite {
+    font-style: italic;
+}
+.theme-tufte blockquote {
+    font-size: 1.4rem;
+}
+.theme-tufte blockquote p {
+    width: 55%;
+    margin-right: 40px;
+}
+.theme-tufte blockquote footer {
+    width: 55%;
+    font-size: 1.1rem;
+    text-align: right;
+}
+.theme-tufte section > p, .theme-tufte section > footer, .theme-tufte section > table {
+    width: 55%;
+}
+.theme-tufte section > dl, .theme-tufte section > ol, .theme-tufte section > ul {
+    width: 50%;
+    -webkit-padding-start: 5%;
+}
+.theme-tufte dt:not(:first-child), .theme-tufte li:not(:first-child) {
+    margin-top: 0.25rem;
+}
+.theme-tufte figure {
+    padding: 0;
+    border: 0;
+    font-size: 100%;
+    font: inherit;
+    vertical-align: baseline;
+    max-width: 55%;
+    -webkit-margin-start: 0;
+    -webkit-margin-end: 0;
+    margin: 0 0 3em 0;
+}
+.theme-tufte figcaption {
+    float: right;
+    clear: right;
+    margin-top: 0;
+    margin-bottom: 0;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    vertical-align: baseline;
+    position: relative;
+    max-width: 40%;
+}
+.theme-tufte figure.fullwidth figcaption {
+    margin-right: 24%;
+}
+.theme-tufte a:link, .theme-tufte a:visited {
+    color: inherit;
+    text-underline-offset: 0.1em;
+    text-decoration-thickness: 0.05em;
+}
+.theme-tufte img {
+    max-width: 100%;
+    height: auto;
+}
+.theme-tufte figure.fullwidth img {
+    width: 100%;
+}
+.theme-tufte .sidenote, .theme-tufte .marginnote {
+    float: right;
+    clear: right;
+    margin-right: -60%;
+    width: 50%;
+    margin-top: 0.3rem;
+    margin-bottom: 0;
+    font-size: 1.1rem;
+    line-height: 1.3;
+    vertical-align: baseline;
+    position: relative;
+}
+.theme-tufte .sidenote-number {
+    counter-increment: sidenote-counter;
+}
+.theme-tufte .sidenote-number:after, .theme-tufte .sidenote:before {
+    font-family: et-book-roman-old-style;
+    position: relative;
+    vertical-align: baseline;
+}
+.theme-tufte .sidenote-number:after {
+    content: counter(sidenote-counter);
+    font-size: 1rem;
+    top: -0.5rem;
+    left: 0.1rem;
+}
+.theme-tufte .sidenote:before {
+    content: counter(sidenote-counter) " ";
+    font-size: 1rem;
+    top: -0.5rem;
+}
+.theme-tufte blockquote .sidenote, .theme-tufte blockquote .marginnote {
+    margin-right: -82%;
+    min-width: 59%;
+    text-align: left;
+}
+.theme-tufte div.fullwidth, .theme-tufte table.fullwidth {
+    width: 100%;
+}
+.theme-tufte div.table-wrapper {
+    overflow-x: auto;
+    font-family: "Trebuchet MS", "Gill Sans", "Gill Sans MT", sans-serif;
+}
+.theme-tufte .sans {
+    font-family: "Gill Sans", "Gill Sans MT", Calibri, sans-serif;
+    letter-spacing: .03em;
+}
+.theme-tufte code, .theme-tufte pre > code {
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 1.0rem;
+    line-height: 1.42;
+    -webkit-text-size-adjust: 100%; 
+}
+.theme-tufte .sans > code {
+    font-size: 1.2rem;
+}
+.theme-tufte h1 > code, .theme-tufte h2 > code, .theme-tufte h3 > code {
+    font-size: 0.80em;
+}
+.theme-tufte .marginnote > code, .theme-tufte .sidenote > code {
+    font-size: 1rem;
+}
+.theme-tufte pre > code {
+    font-size: 0.9rem;
+    width: 52.5%;
+    margin-left: 2.5%;
+    overflow-x: auto;
+    display: block;
+}
+.theme-tufte pre.fullwidth > code {
+    width: 90%;
+}
+.theme-tufte .fullwidth {
+    max-width: 90%;
+    clear:both;
+}
+.theme-tufte span.newthought {
+    font-variant: small-caps;
+    font-size: 1.2em;
+}
+.theme-tufte input.margin-toggle {
+    display: none;
+}
+.theme-tufte label.sidenote-number {
+    display: inline-block;
+    max-height: 2rem; 
+}
+.theme-tufte label.margin-toggle:not(.sidenote-number) {
+    display: none;
+}
+.theme-tufte .iframe-wrapper {
+    position: relative;
+    padding-bottom: 56.25%; 
+    padding-top: 25px;
+    height: 0;
+}
+.theme-tufte .iframe-wrapper iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+@media (max-width: 760px) {
+.theme-tufte {
+        
+        
+        
+    }
+.theme-tufte hr, .theme-tufte section > p, .theme-tufte section > footer, .theme-tufte section > table {
+        width: 100%;
+    }
+.theme-tufte pre > code {
+        width: 97%;
+    }
+.theme-tufte section > dl, .theme-tufte section > ol, .theme-tufte section > ul {
+        width: 90%;
+    }
+.theme-tufte figure {
+        max-width: 90%;
+    }
+.theme-tufte figcaption, .theme-tufte figure.fullwidth figcaption {
+        margin-right: 0%;
+        max-width: none;
+    }
+.theme-tufte blockquote {
+        margin-left: 1.5em;
+        margin-right: 0em;
+    }
+.theme-tufte blockquote p, .theme-tufte blockquote footer {
+        width: 100%;
+    }
+.theme-tufte label.margin-toggle:not(.sidenote-number) {
+        display: inline;
+    }
+.theme-tufte .sidenote, .theme-tufte .marginnote {
+        display: none;
+    }
+.theme-tufte .margin-toggle:checked + .sidenote, .theme-tufte .margin-toggle:checked + .marginnote {
+        display: block;
+        float: left;
+        left: 1rem;
+        clear: both;
+        width: 95%;
+        margin: 1rem 2.5%;
+        vertical-align: baseline;
+        position: relative;
+    }
+.theme-tufte label {
+        cursor: pointer;
+    }
+
+.theme-tufte img {
+        width: 100%;
+    }
+}
+
 /* ============ Habillage Tufte (défaut) ============ */
-body.theme-tufte{font-family:"Palatino Linotype",Palatino,"Book Antiqua","ET Book",Georgia,serif;
-  color:#111;background:#fffff8;line-height:1.55;font-size:16px;-webkit-font-smoothing:antialiased;min-height:100vh}
+body.theme-tufte{-webkit-font-smoothing:antialiased;min-height:100vh}
 body.theme-tufte #app{max-width:1080px;margin:0 auto;padding:26px 18px 40px}
-body.theme-tufte h1{font-size:27px;font-weight:600;line-height:1.2}
+body.theme-tufte h1{margin-top:1.6rem;margin-bottom:.8rem}
 body.theme-tufte .sub{color:#555;font-size:15px;margin-top:3px;max-width:70ch}
 body.theme-tufte .sub b{color:#111;font-weight:600}
 body.theme-tufte .meta{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin-top:12px;font-size:13px;color:#777;font-style:italic}
@@ -30,15 +342,14 @@ body.theme-tufte .ybtn.on{color:#111;border-bottom-color:#111}
 body.theme-tufte .cbtn{font:inherit;font-size:13.5px;color:#a8a8a0;background:none;border:none;border-bottom:2px solid #dcdcd4;padding:1px 3px;cursor:pointer}
 body.theme-tufte .cbtn.on{color:var(--c);border-bottom-color:var(--c)}
 body.theme-tufte .ybtn:focus-visible,body.theme-tufte .cbtn:focus-visible{outline:2px solid #111;outline-offset:2px}
-body.theme-dark .chip:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-body.theme-tufte .fresh{font-size:12.5px;color:#777;font-style:italic}
+body.theme-classique .chip:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 body.theme-tufte section{margin-top:38px;display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:44px;align-items:start}
 @media (max-width:900px){body.theme-tufte section{display:block}}
-body.theme-tufte .sn{font-size:12.5px;color:#777;line-height:1.6;max-width:300px;margin-top:7px}
+body.theme-tufte .sn{font-size:1.1rem;color:#777;line-height:1.6;max-width:300px;margin-top:7px}
 body.theme-tufte .sn b{color:#555}
-body.theme-tufte h2{font-size:13.5px;font-weight:600;font-variant:small-caps;letter-spacing:.05em;color:#555;margin-bottom:5px}
-body.theme-tufte #lede{font-size:16.5px;line-height:1.62;max-width:64ch}
-body.theme-tufte #lede .bignum{font-size:30px;font-weight:600;line-height:1;vertical-align:-2px;font-variant-numeric:tabular-nums}
+body.theme-tufte h2{margin-top:0;margin-bottom:.5rem}
+body.theme-tufte #lede{font-size:1.4rem;line-height:2rem;max-width:64ch}
+body.theme-tufte #lede .bignum{font-size:2rem;font-weight:600;line-height:1;vertical-align:-2px;font-variant-numeric:tabular-nums}
 body.theme-tufte table{border-collapse:collapse;margin-top:10px}
 body.theme-tufte th{font-weight:600;font-size:12.5px;color:#555;text-align:left;border-bottom:1px solid #111;padding:0 20px 5px 0}
 body.theme-tufte th.num{text-align:right}
@@ -54,89 +365,88 @@ body.theme-tufte footer{margin-top:42px;font-size:11.5px;color:#777;line-height:
 body.theme-tufte svg{display:block}
 body.theme-tufte svg text{font-family:inherit}
 
-/* ============ Habillage original (sombre) ============ */
-body.theme-dark{--bg:#0b1220;--panel:#101a30;--panel2:#0d1526;--line:#20304f;--line2:#2a3d63;
-  --ink:#e9effb;--muted:#8ea3c2;--faint:#5c6f92;
+/* ============ Habillage classique (sombre) ============ */
+body.theme-classique{color-scheme:dark;--bg:#0b1220;--panel:#101a30;--panel2:#0d1526;--line:#20304f;--line2:#2a3d63;
+  --ink:#e9effb;--muted:#8ea3c2;--faint:#6b7fa6;
   --rpt:#ff8a3d;--rpdE:#38b6ff;--rpdA:#2dd4bf;--good:#34d399;--bad:#f87171;
-  --glow:0 0 0 1px rgba(56,182,255,.15),0 8px 32px rgba(2,8,20,.55);
+  --glow:0 10px 30px rgba(2,8,20,.45);
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:
-  radial-gradient(1200px 500px at 80% -10%,rgba(56,182,255,.08),transparent 60%),
-  radial-gradient(900px 420px at -10% 0%,rgba(45,212,191,.05),transparent 55%),var(--bg);
+  radial-gradient(1200px 500px at 80% -10%,rgba(56,182,255,.06),transparent 60%),
+  radial-gradient(900px 420px at -10% 0%,rgba(45,212,191,.04),transparent 55%),var(--bg);
   color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh;font-size:15px;line-height:1.45}
-body.theme-dark #app{margin:0 auto;max-width:1140px;padding:18px max(16px,env(safe-area-inset-right)) 28px max(16px,env(safe-area-inset-left))}
-body.theme-dark header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 0 4px}
-body.theme-dark h1{font-size:22px;font-weight:800;letter-spacing:-.02em;
+body.theme-classique #app{margin:0 auto;max-width:1140px;padding:18px max(16px,env(safe-area-inset-right)) 28px max(16px,env(safe-area-inset-left))}
+body.theme-classique header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 0 4px}
+body.theme-classique h1{font-size:22px;font-weight:800;letter-spacing:-.02em;
   background:linear-gradient(92deg,#f4f8ff 30%,#8cd0ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-body.theme-dark .sub{font-size:13px;color:var(--muted);margin-top:4px}
-body.theme-dark .sub b{color:var(--ink);font-weight:600}
-body.theme-dark .meta{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);flex-wrap:wrap}
-body.theme-dark .btn{font:inherit;font-size:14px;font-weight:700;color:#06121f;background:linear-gradient(180deg,#5cc6ff,#38b6ff);
+body.theme-classique .sub{font-size:13px;color:var(--muted);margin-top:4px}
+body.theme-classique .sub b{color:var(--ink);font-weight:600}
+body.theme-classique .meta{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+body.theme-classique .btn{font:inherit;font-size:14px;font-weight:700;color:#06121f;background:linear-gradient(180deg,#5cc6ff,#38b6ff);
   border:none;border-radius:10px;padding:11px 16px;cursor:pointer;box-shadow:0 2px 12px rgba(56,182,255,.35);touch-action:manipulation}
-body.theme-dark .btn:hover{filter:brightness(1.08)}
-body.theme-dark .btn[disabled]{opacity:.5;cursor:wait}
-body.theme-dark .srcbadge{font-size:11px;font-weight:800;border-radius:999px;padding:4px 10px;letter-spacing:.04em}
-body.theme-dark .src-live{background:rgba(52,211,153,.14);color:#5fe3b3;border:1px solid rgba(52,211,153,.35)}
-body.theme-dark .src-snap{background:rgba(56,182,255,.12);color:#7cc9ff;border:1px solid rgba(56,182,255,.35)}
-body.theme-dark .banner{display:none;margin:12px 0 0;font-size:12.5px;border-radius:12px;padding:10px 14px;line-height:1.5}
-body.theme-dark .banner.info{display:block;background:rgba(56,182,255,.08);color:#9fdcff;border:1px solid rgba(56,182,255,.28)}
-body.theme-dark .banner b{color:#d9ecff}
-body.theme-dark .controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 2px}
-body.theme-dark .microlab{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--faint);flex-basis:100%}
-@media (min-width:700px){body.theme-dark .microlab{flex-basis:auto}}
-body.theme-dark .chips{display:flex;gap:8px;flex-wrap:wrap}
-body.theme-dark .chip{font:inherit;font-size:13.5px;font-weight:650;color:var(--muted);border:1px solid var(--line);
+body.theme-classique .btn:hover{filter:brightness(1.08)}
+body.theme-classique .btn[disabled]{opacity:.5;cursor:wait}
+body.theme-classique .srcbadge{font-size:11px;font-weight:800;border-radius:999px;padding:4px 10px;letter-spacing:.04em}
+body.theme-classique .src-live{background:rgba(52,211,153,.14);color:#5fe3b3;border:1px solid rgba(52,211,153,.35)}
+body.theme-classique .src-snap{background:rgba(56,182,255,.12);color:#7cc9ff;border:1px solid rgba(56,182,255,.35)}
+body.theme-classique .banner{display:none;margin:12px 0 0;font-size:12.5px;border-radius:12px;padding:10px 14px;line-height:1.5}
+body.theme-classique .banner.info{display:block;background:rgba(56,182,255,.08);color:#9fdcff;border:1px solid rgba(56,182,255,.28)}
+body.theme-classique .banner b{color:#d9ecff}
+body.theme-classique .controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 2px}
+body.theme-classique .microlab{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--faint);flex-basis:100%}
+@media (min-width:700px){body.theme-classique .microlab{flex-basis:auto}}
+body.theme-classique .chips{display:flex;gap:8px;flex-wrap:wrap}
+body.theme-classique .chip{font:inherit;font-size:13.5px;font-weight:650;color:var(--muted);border:1px solid var(--line);
   background:rgba(16,26,48,.6);border-radius:999px;padding:10px 15px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:all .15s;touch-action:manipulation}
-body.theme-dark .chip:hover{border-color:var(--line2);color:var(--ink)}
-body.theme-dark .chip .dot{margin:0}
-body.theme-dark .chip.on[data-cat=rpt]{border-color:rgba(255,138,61,.65);background:rgba(255,138,61,.1);color:#ffcf9e;box-shadow:0 0 14px rgba(255,138,61,.12)}
-body.theme-dark .chip.on[data-cat=rpdE]{border-color:rgba(56,182,255,.65);background:rgba(56,182,255,.1);color:#9fdcff;box-shadow:0 0 14px rgba(56,182,255,.12)}
-body.theme-dark .chip.on[data-cat=rpdA]{border-color:rgba(45,212,191,.65);background:rgba(45,212,191,.1);color:#8ef0e2;box-shadow:0 0 14px rgba(45,212,191,.12)}
-body.theme-dark .chip.yr{font-variant-numeric:tabular-nums;font-weight:700;min-width:56px;justify-content:center;font-size:14px;padding:11px 16px}
-body.theme-dark .chip.yr.on{background:linear-gradient(180deg,#5cc6ff,#2f9de8);border-color:#5cc6ff;color:#04121f;box-shadow:0 0 16px rgba(56,182,255,.35)}
-body.theme-dark .bento{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+body.theme-classique .chip:hover{border-color:var(--line2);color:var(--ink)}
+body.theme-classique .chip .dot{margin:0}
+body.theme-classique .chip.on[data-cat=rpt]{border-color:rgba(255,138,61,.65);background:rgba(255,138,61,.1);color:#ffcf9e;box-shadow:0 0 14px rgba(255,138,61,.12)}
+body.theme-classique .chip.on[data-cat=rpdE]{border-color:rgba(56,182,255,.65);background:rgba(56,182,255,.1);color:#9fdcff;box-shadow:0 0 14px rgba(56,182,255,.12)}
+body.theme-classique .chip.on[data-cat=rpdA]{border-color:rgba(45,212,191,.65);background:rgba(45,212,191,.1);color:#8ef0e2;box-shadow:0 0 14px rgba(45,212,191,.12)}
+body.theme-classique .chip.yr{font-variant-numeric:tabular-nums;font-weight:700;min-width:56px;justify-content:center;font-size:14px;padding:11px 16px}
+body.theme-classique .chip.yr.on{background:linear-gradient(180deg,#5cc6ff,#2f9de8);border-color:#5cc6ff;color:#04121f;box-shadow:0 0 16px rgba(56,182,255,.35)}
+body.theme-classique .bento{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
 @media (min-width:1100px){
-  body.theme-dark .bento{grid-template-columns:repeat(12,1fr)}
-  body.theme-dark .hero{grid-column:span 7}body.theme-dark .dcard{grid-column:span 5}
-  body.theme-dark .evo,body.theme-dark .dur,body.theme-dark .reg{grid-column:span 12}}
-body.theme-dark .panel{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);
-  border-radius:18px;padding:16px;box-shadow:var(--glow)}
-body.theme-dark .panel h2{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.13em;color:var(--muted);margin-bottom:12px}
-body.theme-dark .hero{position:relative;overflow:hidden}
-body.theme-dark .hero::before{content:"";position:absolute;top:-40%;right:-20%;height:130%;width:60%;
-  background:radial-gradient(closest-side,rgba(56,182,255,.14),transparent);pointer-events:none}
-body.theme-dark .big{font-size:clamp(38px,9vw,56px);font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1;
+  body.theme-classique .bento{grid-template-columns:repeat(12,1fr)}
+  body.theme-classique .hero{grid-column:span 7}body.theme-classique .dcard{grid-column:span 5}
+  body.theme-classique .evo,body.theme-classique .dur,body.theme-classique .reg{grid-column:span 12}}
+body.theme-classique .panel{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);
+  border-radius:16px;padding:16px;box-shadow:var(--glow)}
+body.theme-classique .panel h2{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.13em;color:var(--muted);margin-bottom:12px}
+body.theme-classique .hero{position:relative;overflow:hidden}
+body.theme-classique .hero::before{content:"";position:absolute;top:-40%;right:-20%;height:130%;width:60%;
+  background:radial-gradient(closest-side,rgba(56,182,255,.10),transparent);pointer-events:none}
+body.theme-classique .big{font-size:clamp(38px,9vw,56px);font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1;
   background:linear-gradient(180deg,#ffffff,#9fd4ff 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
-body.theme-dark .unit{font-size:18px;font-weight:700;color:var(--muted);margin-left:8px}
-body.theme-dark .pill{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:5px 11px;margin:10px 0 0}
-@media (min-width:700px){body.theme-dark .pill{margin:0 0 0 12px;vertical-align:middle}}
-body.theme-dark .pill.up{background:rgba(52,211,153,.13);color:#5fe3b3;border:1px solid rgba(52,211,153,.35)}
-body.theme-dark .pill.down{background:rgba(248,113,113,.13);color:#fca5a5;border:1px solid rgba(248,113,113,.35)}
-body.theme-dark .pill.flat{background:rgba(142,163,194,.12);color:var(--muted);border:1px solid var(--line)}
-body.theme-dark .herosub{display:flex;gap:14px;margin-top:16px;flex-wrap:wrap}
-body.theme-dark .herosub b{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
-body.theme-dark .herosub .hl{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);margin-top:2px}
-body.theme-dark .herosub .mini{display:block;font-size:11px;margin-top:1px}
-body.theme-dark .split{display:flex;height:14px;border-radius:8px;overflow:hidden;background:#0a1120;margin-top:18px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
-body.theme-dark .split i{display:block;height:100%;transition:width .3s}
-body.theme-dark .heroCats{display:flex;gap:10px 16px;flex-wrap:wrap;margin-top:10px;font-size:12.5px}
-body.theme-dark .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:baseline}
-body.theme-dark .heroCats b{font-variant-numeric:tabular-nums}
-body.theme-dark .heroCats span.pct{color:var(--faint);margin-left:4px;font-size:11.5px}
-body.theme-dark .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
-body.theme-dark svg text{font-family:inherit}
-body.theme-dark .clickable{cursor:pointer}
-body.theme-dark .legrow{display:flex;justify-content:space-between;font-size:12.5px;margin-top:8px;color:var(--ink)}
-body.theme-dark .legrow b{font-variant-numeric:tabular-nums}
-body.theme-dark .donutwrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center}
-@media (min-width:1100px){body.theme-dark .donutwrap{flex-direction:row;justify-content:flex-start}}
-body.theme-dark .hbar{display:grid;grid-template-columns:minmax(88px,110px) 1fr 52px;gap:10px;align-items:center;font-size:12.5px;margin:9px 0}
-body.theme-dark .track{background:#0a1120;border-radius:7px;height:13px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
-body.theme-dark .track>i{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,rgba(56,182,255,.55),#38b6ff)}
-body.theme-dark .track>i.tl{background:linear-gradient(90deg,rgba(45,212,191,.55),#2dd4bf)}
-body.theme-dark .hbar b{text-align:right;font-variant-numeric:tabular-nums}
-body.theme-dark .note{font-size:11px;color:var(--faint);line-height:1.6;margin-top:10px}
-body.theme-dark footer{font-size:11px;color:var(--faint);padding:20px 4px 6px;text-align:center;line-height:1.7}
-body.theme-dark svg{display:block}
+body.theme-classique .unit{font-size:18px;font-weight:700;color:var(--muted);margin-left:8px}
+body.theme-classique .pill{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:5px 11px;margin:10px 0 0}
+@media (min-width:700px){body.theme-classique .pill{margin:0 0 0 12px;vertical-align:middle}}
+body.theme-classique .pill.up{background:rgba(52,211,153,.13);color:#5fe3b3;border:1px solid rgba(52,211,153,.35)}
+body.theme-classique .pill.down{background:rgba(248,113,113,.13);color:#fca5a5;border:1px solid rgba(248,113,113,.35)}
+body.theme-classique .pill.flat{background:rgba(142,163,194,.12);color:var(--muted);border:1px solid var(--line)}
+body.theme-classique .herosub{display:flex;gap:14px;margin-top:16px;flex-wrap:wrap}
+body.theme-classique .herosub b{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+body.theme-classique .herosub .hl{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);margin-top:2px}
+body.theme-classique .herosub .mini{display:block;font-size:11px;margin-top:1px}
+body.theme-classique .split{display:flex;height:14px;border-radius:8px;overflow:hidden;background:#0a1120;margin-top:18px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+body.theme-classique .split i{display:block;height:100%;transition:width .3s}
+body.theme-classique .heroCats{display:flex;gap:10px 16px;flex-wrap:wrap;margin-top:10px;font-size:12.5px}
+body.theme-classique .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:baseline}
+body.theme-classique .heroCats b{font-variant-numeric:tabular-nums}
+body.theme-classique .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+body.theme-classique svg text{font-family:inherit}
+body.theme-classique .clickable{cursor:pointer}
+body.theme-classique .legrow{display:flex;justify-content:space-between;font-size:12.5px;margin-top:8px;color:var(--ink)}
+body.theme-classique .legrow b{font-variant-numeric:tabular-nums}
+body.theme-classique .donutwrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center}
+@media (min-width:1100px){body.theme-classique .donutwrap{flex-direction:row;justify-content:flex-start}}
+body.theme-classique .hbar{display:grid;grid-template-columns:minmax(88px,110px) 1fr 52px;gap:10px;align-items:center;font-size:12.5px;margin:9px 0}
+body.theme-classique .track{background:#0a1120;border-radius:7px;height:13px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+body.theme-classique .track>i{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,#2b6ea6,#38b6ff)}
+body.theme-classique .track>i.tl{background:linear-gradient(90deg,#1f9c8d,#2dd4bf)}
+body.theme-classique .hbar b{text-align:right;font-variant-numeric:tabular-nums}
+body.theme-classique .note{font-size:11px;color:var(--faint);line-height:1.6;margin-top:10px}
+body.theme-classique footer{font-size:11px;color:var(--faint);padding:20px 4px 6px;text-align:center;line-height:1.7}
+body.theme-classique svg{display:block}
 @media print{
   #refreshBtn,#themeBtn,.banner,.microlab,.chips{display:none!important}
   body{background:#fff!important}
@@ -182,7 +492,7 @@ body.theme-dark svg{display:block}
       <h2>Panorama du parc</h2>
       <div id="mult"></div>
     </div>
-    <aside class="sn">Quatre voies à échelle zéro ; touchez une année pour la sélectionner.</aside>
+    <aside class="sn">Échelle zéro ; touchez une année pour la sélectionner.</aside>
   </section>
   <section>
     <div class="main">
@@ -217,22 +527,23 @@ body.theme-dark svg{display:block}
       <h2 id="regionsTitle">Classement des régions</h2>
       <div id="regions"></div>
     </div>
-    <aside class="sn">7 premières régions, échelle commune à base zéro.</aside>
+    <aside class="sn">Top 7, échelle commune à base zéro.</aside>
   </section>
   <footer>
-    Source : ODRÉ (opendata.reseaux-energies.fr) — « Registre national des installations de production et de stockage d'électricité », Stockage non hydraulique, batteries, millésimes 2017→2026. Classement : RTE → RPT · Enedis → RPD Enedis · tout autre GRD → RPD autres GRD.<br/>
-    Synchronisation API à l'ouverture puis toutes les 24 h ; photo embarquée.<br/>
-    <em>Design d'après Edward Tufte, The Visual Display of Quantitative Information.</em>
+    Source : ODRÉ (opendata.reseaux-energies.fr), registre national des installations de production et de stockage — batteries, 2017→2026 · photo embarquée ; synchronisation API à l'ouverture puis toutes les 24 h.<br/>
+    <em>Design d'après Edward Tufte (VDQI), bâti sur Tufte CSS (github.com/edwardtufte/tufte-css).</em>
   </footer>
 </template>
 
-<template id="dark-view">
+<template id="classique-view">
   <div class="bento">
     <section class="panel hero">
       <div class="microlab"><span>Puissance raccordée</span> — millésime <span id="heroYear">…</span></div>
       <div style="margin-top:10px"><span class="big" id="heroMw">—</span><span class="unit">MW</span><span id="heroDelta"></span></div>
       <div class="herosub">
         <div><b id="heroNb">—</b><span class="hl">installations</span><span class="mini" id="heroNbD"></span></div>
+        <div><b id="heroMwI">—</b><span class="hl">MW / installation</span></div>
+        <div><b id="heroEn">—</b><span class="hl">énergie stockable (MWh)</span></div>
         <div><b id="heroDur">—</b><span class="hl">durée moyenne</span></div>
         <div><b id="heroPart">—</b><span class="hl">part RPD Enedis</span></div>
       </div>
@@ -250,7 +561,7 @@ body.theme-dark svg{display:block}
     </section>
 
     <section class="panel evo">
-      <h2 id="evoTitle">Évolution pluriannuelle — puissance raccordée (MW) · touchez une année pour la sélectionner</h2>
+      <h2 id="evoTitle">Évolution pluriannuelle (MW) · touchez une année pour la sélectionner</h2>
       <div id="chart"></div>
       <div class="legend">
         <span><span class="dot" style="background:var(--rpt)"></span>RPT (postes RTE)</span>
@@ -259,22 +570,25 @@ body.theme-dark svg{display:block}
       </div>
     </section>
 
+    <section class="panel evo">
+      <h2>Énergie stockable (MWh) · touchez une année pour la sélectionner</h2>
+      <div id="enChartDark"></div>
+    </section>
+
     <section class="panel dur">
-      <h2>Durée moyenne des batteries (heures) — évolution par réseau</h2>
+      <h2>Durée moyenne par réseau (h)</h2>
       <div id="durChart"></div>
       <div id="durStats" class="note"></div>
     </section>
 
     <section class="panel reg">
-      <h2 id="regionsTitle">Top régions</h2>
+      <h2 id="regionsTitle">Classement des régions</h2>
       <div id="regions"></div>
     </section>
   </div>
 
   <footer>
-    Source : <b>ODRÉ</b> (opendata.reseaux-energies.fr) — « Registre national des installations de production et de stockage d'électricité », filière Stockage non hydraulique, millésimes 2017→2026.<br/>
-    Classement réseau : gestionnaire RTE → RPT · Enedis → RPD Enedis · autre gestionnaire → RPD autres GRD. Puissance raccordée = raccordement en décharge (puismaxrac), à défaut en charge (puismaxraccharge), à défaut installée · durée = énergie stockable (kWh) / puissance raccordée (kW), affichée dès 100 MW de parc (points &gt; 8 h écartés).<br/>
-    Synchronisation API à chaque ouverture dans un navigateur, puis toutes les 24 h.
+    Source : <b>ODRÉ</b> (opendata.reseaux-energies.fr), registre national des installations de production et de stockage — batteries, 2017→2026 · photo embarquée ; synchronisation API à l'ouverture puis toutes les 24 h.
   </footer>
 </template>
 
@@ -285,12 +599,11 @@ var BASE="https://odre.opendatasoft.com/api/v2/catalog/datasets";
 var DS_RE=/^registre-national-installation-production-stockage-electricite-agrege(-3112(\d\d))?$/;
 var LS="odre-stockage-parc-tufte-v2";
 var TUFCOL={rpt:"#8c0f1e",rpdE:"#2166ac",rpdA:"#767676"};
-var DARKCOL={rpt:"#ff8a3d",rpdE:"#38b6ff",rpdA:"#2dd4bf"};
+var CLSCOL={rpt:"#ff8a3d",rpdE:"#38b6ff",rpdA:"#2dd4bf"};
 var CATLAB={rpt:"RPT (RTE)",rpdE:"RPD Enedis",rpdA:"RPD autres GRD"};
 var CATSHORT={rpt:"RPT",rpdE:"RPD Enedis",rpdA:"RPD autres"};
 var INK="#111",MUT="#777777",AXIS="#555555",HAIR="#e6e6de";
-var TUF_SUB='Batteries raccordées aux réseaux français, registre ODRÉ. <b>RPT</b> : transport (RTE) · <b>RPD Enedis</b> et <b>RPD autres GRD</b> : distribution.';
-var DARK_SUB='Registre national des installations (RTE / ODRÉ) — <b>RPT</b> · <b>RPD</b> · <b>RPD Enedis</b>';
+var SUB='Registre ODRÉ, batteries raccordées — <b>RPT</b> : transport (RTE) · <b>RPD Enedis</b> et <b>RPD autres GRD</b> : distribution.';
 var ROWS=[],MODE="snapshot",MWDIV=SNAPSHOT.mwdiv||1000;
 var DUR_MIN_MW=100,DUR_MAX_H=8;
 var state={annee:null,cats:{rpt:true,rpdE:true,rpdA:true}};
@@ -301,7 +614,7 @@ function fmt(n){return new Intl.NumberFormat("fr-FR").format(Math.round(n))}
 function fmt1(n){return new Intl.NumberFormat("fr-FR",{maximumFractionDigits:1}).format(n)}
 function fmtH(x){return fmt1(x)+" h"}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
-function catCol(c){return theme==="dark"?DARKCOL[c]:TUFCOL[c]}
+function catCol(c){return theme==="classique"?CLSCOL[c]:TUFCOL[c]}
 function catOf(g){g=(g||"").toLowerCase();if(g.indexOf("rte")>=0)return "rpt";if(g.indexOf("enedis")>=0)return "rpdE";return "rpdA"}
 function useSnapshot(){ROWS=SNAPSHOT.rows.map(function(r){return {a:r[0],r:r[1],c:r[2],pw:r[3],nb:r[4],en:r[5]}});MWDIV=SNAPSHOT.mwdiv||1000;MODE="snapshot"}
 
@@ -363,24 +676,24 @@ function durSeries(cat){
 /* ============ Thème et vue ============ */
 function applyTheme(){
   document.body.className="theme-"+theme;
-  el("themeBtn").textContent=theme==="tufte"?"Version originale":"Version Tufte";
-  el("subLine").innerHTML=theme==="tufte"?TUF_SUB:DARK_SUB;
+  el("themeBtn").textContent=theme==="tufte"?"Version classique":"Version Tufte";
+  el("subLine").innerHTML=SUB;
 }
 function toggleTheme(){
-  theme=theme==="tufte"?"dark":"tufte";
+  theme=theme==="tufte"?"classique":"tufte";
   try{localStorage.setItem("bess-theme",theme)}catch(e){}
   applyTheme();
   render();
 }
 function setView(){
-  var tpl=el(theme==="dark"?"dark-view":"tufte-view");
+  var tpl=el(theme==="classique"?"classique-view":"tufte-view");
   el("view").replaceChildren(tpl.content.cloneNode(true));
 }
 
 function renderFilters(){
   var years=yearsList();
   if(!state.annee||years.indexOf(state.annee)<0)state.annee=years[years.length-1];
-  if(theme==="dark"){
+  if(theme==="classique"){
     el("yearChips").innerHTML=years.map(function(y){
       return '<button class="chip yr '+(y===state.annee?"on":"")+'" onclick="pickYear('+y+')">'+y+'</button>';
     }).join("");
@@ -418,11 +731,8 @@ function renderLede(){
     +(dur!=null?', <b>'+fmtH(dur)+'</b> de stockage moyen':'')
     +(cur.mw>0?', dont '+fmt(100*rpdE/cur.mw)+' % relève du <b>RPD Enedis</b>':'')
     +'.';
-  var fresh=MODE==="live"?"":' <span class="fresh">(photo des données du '+new Date(SNAPSHOT.ts).toLocaleDateString("fr-FR")+')</span>';
-  el("lede").innerHTML=s+fresh;
-  el("ledeNote").innerHTML="Source : ODRÉ — « Registre national des installations de production et de stockage d'électricité », batteries."
-    +(MODE==="live"?" Données synchronisées à l'ouverture.":"")
-    +"<br/>Puissance : raccordement en décharge, à défaut en charge, à défaut installée.";
+  el("lede").innerHTML=s;
+  el("ledeNote").innerHTML="Source ODRÉ, registre national des installations de production et de stockage (batteries).<br/>Puissance = raccordement en décharge, à défaut en charge, à défaut installée.";
 }
 
 function renderMultiples(){
@@ -503,17 +813,13 @@ function renderRepartition(){
   var durT=durOf(rows);
   if(body){
     body+='<tr class="tot"><td>Total</td><td class="spk">'+spark(null,INK)+'</td><td class="num">'+fmt(tot)+'</td><td class="num">'+(totEn>0?fmt(totEn):"—")+'</td><td class="num">100 %</td><td class="num">'+fmt(totNb)+'</td>'+(showDur?'<td class="num">'+(durT!=null?fmtH(durT):"—")+'</td>':'')+'</tr>';
-    var hdr=tier===2
-      ?["Réseau","Tendance","Puissance (MW)","Énergie (MWh)","Part du parc","Installations","Durée moyenne"]
-      :tier===1?["Réseau","Tendance","MW","MWh","Part","Inst.","Durée"]
-      :["Réseau","Tendance","MW","MWh","Part","Inst."];
+    var hdr=showDur?["Réseau","Tendance","MW","MWh","Part","Inst.","Durée"]:["Réseau","Tendance","MW","MWh","Part","Inst."];
     el("rep").innerHTML='<table><thead><tr>'+hdr.map(function(h,i){return i<2?'<th>'+h+'</th>':'<th class="num">'+h+'</th>'}).join('')+'</tr></thead><tbody>'+body+'</tbody></table>';
   }else{
     el("rep").innerHTML='<p class="note">Aucune donnée pour ces filtres.</p>';
   }
-  el("repNote").innerHTML="Durée = énergie stockable / puissance, pondérée par installation ; dès "+DUR_MIN_MW+" MW de parc, points &gt; "+DUR_MAX_H+" h écartés.";
+  el("repNote").innerHTML="Parts et totaux sur les réseaux sélectionnés.";
 }
-
 function textW(t,fs){
   try{
     var c=textW._c||(textW._c=document.createElement("canvas").getContext("2d"));
@@ -693,8 +999,8 @@ function renderDuration(){
     if(d!=null)parts.push(CATSHORT[c]+" : "+fmtH(d));
   });
   el("durStats").innerHTML=durT!=null
-    ?"Durée moyenne pondérée "+state.annee+" : <b>"+fmtH(durT)+"</b>"+(parts.length?" · "+parts.join(" · "):"")
-    :"Durée non calculable : parc &lt; "+DUR_MIN_MW+" MW ou énergie trop peu renseignée.";
+    ?"Durée moyenne pondérée "+state.annee+" : <b>"+fmtH(durT)+"</b>"+(parts.length?" · "+parts.join(" · "):"")+"<br/>Énergie stockable / puissance ; dès "+DUR_MIN_MW+" MW de parc, points &gt; "+DUR_MAX_H+" h écartés."
+    :"Durée non calculable : parc &lt; "+DUR_MIN_MW+" MW ou énergie peu renseignée.";
 }
 
 function renderRegions(){
@@ -728,7 +1034,7 @@ function renderRegions(){
   el("regions").innerHTML=s;
 }
 
-/* ============ Rendu version originale (sombre) ============ */
+/* ============ Rendu version classique (sombre) ============ */
 function renderHero(){
   var years=yearsList(),prevA=null;
   for(var i=0;i<years.length;i++){if(years[i]===state.annee&&i>0)prevA=years[i-1]}
@@ -743,6 +1049,8 @@ function renderHero(){
   el("heroNb").textContent=fmt(cur.nb);
   var dn=prev?cur.nb-prev.nb:0;
   el("heroNbD").innerHTML=prev?'<span class="mini" style="color:'+(dn>0?"var(--good)":dn<0?"var(--bad)":"var(--faint)")+'">'+(dn>0?"▲":"▼")+" "+fmt(Math.abs(dn))+'</span>':"&nbsp;";
+  el("heroMwI").textContent=cur.nb>0?fmt1(cur.mw/cur.nb):"—";
+  el("heroEn").textContent=cur.en>0?fmt(cur.en/1000):"—";
   var rows=filtered(state.annee).filter(function(r){return r.pw>0&&r.en>0&&r.en/r.pw<=DUR_MAX_H}),pw=0,en=0;
   rows.forEach(function(r){pw+=r.pw;en+=r.en});
   el("heroDur").textContent=(pw/MWDIV)>=DUR_MIN_MW?fmtH(en/pw):"—";
@@ -752,12 +1060,15 @@ function renderHero(){
   cats.forEach(function(c){
     var v=catAgg(rows,c).mw,p=cur.mw>0?100*v/cur.mw:0;
     if(v<=0)return;
-    segs+='<i style="width:'+p+'%;background:linear-gradient(90deg,'+catCol(c)+','+catCol(c)+'cc);box-shadow:0 0 12px '+catCol(c)+'55"></i>';
-    labels+='<span><span class="dot" style="background:'+catCol(c)+'"></span>'+CATLAB[c]+' <b>'+fmt(v)+' MW</b><span class="pct">'+fmt(p)+' %</span></span>';
+    segs+='<i style="width:'+p+'%;background:'+catCol(c)+'"></i>';
+    var ca=catAgg(rows,c),cEn=ca.en/1000;
+    var nbC=filtered(state.annee).filter(function(r){return r.c===c}).reduce(function(s,r){return s+r.nb},0);
+    var durC=durOf(rows.filter(function(r){return r.c===c}));
+    labels+='<span><span class="dot" style="background:'+catCol(c)+'"></span>'+CATLAB[c]+' <b>'+fmt(v)+' MW</b> ('+fmt(p)+' %)'+(cEn>0?' · '+fmt(cEn)+' MWh':'')+(nbC?' · '+fmt(nbC)+' inst.':'')+(durC!=null?' · '+fmtH(durC):'')+'</span>';
   });
   el("heroSplit").innerHTML=segs||'<i style="width:100%;background:#18253a"></i>';
   el("heroCats").innerHTML=labels;
-  el("metricNote").innerHTML="Puissance raccordée = puissance de raccordement en décharge (puismaxrac), à défaut en charge (puismaxraccharge), à défaut installée en dernier recours : la capacité réelle au point de livraison, plutôt qu'une puissance installée parfois surestimée. Technologie : batteries uniquement. Durée = énergie stockable / puissance raccordée, affichée dès que le parc atteint "+DUR_MIN_MW+" MW ; les énergies manifestement aberrantes (&gt; "+DUR_MAX_H+" h) sont écartées.";
+  el("metricNote").innerHTML="Puissance = raccordement en décharge (puismaxrac), à défaut en charge, à défaut installée. Durée = énergie stockable / puissance, affichée dès "+DUR_MIN_MW+" MW de parc ; points &gt; "+DUR_MAX_H+" h écartés.";
 }
 
 function renderDonut(){
@@ -788,11 +1099,11 @@ function renderChart(){
   var mob=eff<640;
   var W=mob?520:880,H=mob?330:300,padL=mob?40:52,padR=16,padT=18,padB=32;
   var cats=activeCats();if(!cats.length)cats=["rpt","rpdE","rpdA"];
-  var vals={},max=1;
+  var vals={},nbs={},max=1;
   years.forEach(function(a){
     var rows=filtered(a),v={};cats.forEach(function(c){v[c]=catAgg(rows,c).mw});
     var t=0;cats.forEach(function(c){t+=v[c]});
-    vals[a]=v;max=Math.max(max,t);
+    vals[a]=v;nbs[a]=agg(rows).nb;max=Math.max(max,t);
   });
   max=Math.max(max,1);
   var iw=W-padL-padR,ih=H-padT-padB,n=years.length;
@@ -820,12 +1131,59 @@ function renderChart(){
   });
   years.forEach(function(a,i){
     var t=cats.reduce(function(acc,c){return acc+vals[a][c]},0);
-    var tip=a+" · "+fmt(t)+" MW";
+    var tip=a+" · "+fmt(t)+" MW · "+fmt(nbs[a])+" inst.";
     cats.forEach(function(c){tip+=" | "+CATLAB[c].replace(" (RTE)","")+": "+fmt(vals[a][c])});
     var half=n>1?iw/(n-1)/2:iw/2;
     s+='<rect class="clickable" x="'+(X(i)-half)+'" y="'+padT+'" width="'+(half*2)+'" height="'+ih+'" fill="transparent" onclick="pickYear('+a+')"><title>'+tip+'</title></rect>';
   });
   el("chart").innerHTML=s+'</svg>';
+}
+
+function renderEnergyDark(){
+  var years=yearsList();
+  var cw0=el("enChartDark").clientWidth||880;
+  var eff=Math.min(cw0,(window.screen&&window.screen.width)||cw0);
+  var mob=eff<640;
+  var W=mob?520:880,H=mob?280:240,padL=mob?40:52,padR=16,padT=16,padB=32;
+  var cats=activeCats();if(!cats.length)cats=["rpt","rpdE","rpdA"];
+  var vals={},max=1;
+  years.forEach(function(a){
+    var rows=filtered(a),v={};cats.forEach(function(c){v[c]=catAgg(rows,c).en/1000});
+    var t=0;cats.forEach(function(c){t+=v[c]});
+    vals[a]=v;max=Math.max(max,t);
+  });
+  max=Math.max(max,1);
+  var iw=W-padL-padR,ih=H-padT-padB,n=years.length;
+  var fs=Math.max(10,Math.min(10*W/eff,34));
+  var step=Math.max(1,Math.ceil(n*36/eff));
+  var X=function(i){return padL+(n===1?iw/2:i*iw/(n-1))};
+  var Y=function(v){return padT+ih-ih*v/max};
+  var cum=function(a){var c=0,out=[];cats.forEach(function(k){c+=vals[a][k];out.push(c)});return out};
+  var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%">';
+  s+='<defs>';
+  cats.forEach(function(c){s+='<linearGradient id="e'+c+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+catCol(c)+'" stop-opacity=".85"/><stop offset="1" stop-color="'+catCol(c)+'" stop-opacity=".38"/></linearGradient>'});
+  s+='</defs>';
+  for(var g=0;g<=4;g++){var gy=max*g/4;
+    s+='<line x1="'+padL+'" y1="'+Y(gy)+'" x2="'+(W-padR)+'" y2="'+Y(gy)+'" stroke="#1c2a47" stroke-dasharray="'+(g?"3 4":"")+'"/>'
+      +'<text x="'+(padL-8)+'" y="'+(Y(gy)+fs/3)+'" font-size="'+fs+'" fill="#5c6f92" text-anchor="end">'+fmt(gy)+'</text>';}
+  years.forEach(function(a,i){if(i%step===0||a===state.annee||i===n-1)
+    s+='<text x="'+X(i)+'" y="'+(H-padB+16)+'" font-size="'+fs+'" fill="'+(a===state.annee?"#9fdcff":"#5c6f92")+'" font-weight="'+(a===state.annee?"700":"400")+'" text-anchor="middle">'+a+'</text>'});
+  var si=years.indexOf(state.annee);
+  if(si>=0)s+='<rect x="'+(X(si)-16)+'" y="'+padT+'" width="32" height="'+ih+'" rx="8" fill="rgba(56,182,255,.07)"/><line x1="'+X(si)+'" y1="'+padT+'" x2="'+X(si)+'" y2="'+(padT+ih)+'" stroke="#38b6ff" stroke-opacity=".45" stroke-dasharray="4 4"/>';
+  cats.forEach(function(c,k){
+    var top=[],bot=[];
+    years.forEach(function(a,i){top.push(X(i)+","+Y(cum(a)[k]))});
+    years.slice().reverse().forEach(function(a,i){bot.push(X(years.length-1-i)+","+Y(k===0?0:cum(a)[k-1]))});
+    s+='<polygon points="'+top.concat(bot).join(" ")+'" fill="url(#e'+c+')" stroke="'+catCol(c)+'" stroke-width="1.4" stroke-opacity=".8"><title>'+CATLAB[c]+'</title></polygon>';
+  });
+  years.forEach(function(a,i){
+    var t=cats.reduce(function(acc,c){return acc+vals[a][c]},0);
+    var tip=a+" · "+fmt(t)+" MWh";
+    cats.forEach(function(c){tip+=" | "+CATLAB[c].replace(" (RTE)","")+": "+fmt(vals[a][c])});
+    var half=n>1?iw/(n-1)/2:iw/2;
+    s+='<rect class="clickable" x="'+(X(i)-half)+'" y="'+padT+'" width="'+(half*2)+'" height="'+ih+'" fill="transparent" onclick="pickYear('+a+')"><title>'+tip+'</title></rect>';
+  });
+  el("enChartDark").innerHTML=s+'</svg>';
 }
 
 function renderDurationDark(){
@@ -872,9 +1230,9 @@ function renderDurationDark(){
     return (cp/MWDIV)>=DUR_MIN_MW&&(ce/cp*scale)<=DUR_MAX_H?'<span><span class="dot" style="background:'+catCol(c)+'"></span>'+CATLAB[c]+' <b>'+fmtH(ce/cp*scale)+'</b></span>':null;
   }).filter(Boolean):[];
   el("durStats").innerHTML=ok?
-    "Durée moyenne pondérée "+state.annee+" (catégories sélectionnées) : <b>"+fmtH(tot)+"</b>"+(parts.length?" · "+parts.join(" · "):"")+
-    "<br/>Calcul : énergie stockable (kWh) / puissance raccordée (kW). Pour la fiabilité, les points ne sont tracés qu'à partir de "+DUR_MIN_MW+" MW de parc et les énergies manifestement aberrantes (> "+DUR_MAX_H+" h par installation) sont écartées."
-    :"Durée non calculable pour "+state.annee+" : parc inférieur à "+DUR_MIN_MW+" MW ou énergie stockable trop peu renseignée dans le registre pour cette année.";
+    "Durée moyenne pondérée "+state.annee+" : <b>"+fmtH(tot)+"</b>"+(parts.length?" · "+parts.join(" · "):"")+
+    "<br/>Énergie stockable / puissance ; dès "+DUR_MIN_MW+" MW de parc, points &gt; "+DUR_MAX_H+" h écartés."
+    :"Durée non calculable : parc &lt; "+DUR_MIN_MW+" MW ou énergie peu renseignée.";
 }
 
 function renderRegionsDark(){
@@ -882,7 +1240,7 @@ function renderRegionsDark(){
   var mfield="pw";
   filtered(state.annee).forEach(function(r){byReg[r.r]=(byReg[r.r]||0)+r[mfield]});
   var list=Object.keys(byReg).map(function(r){return [r,byReg[r]/MWDIV]}).sort(function(a,b){return b[1]-a[1]}).slice(0,7);
-  el("regionsTitle").textContent="Top régions "+state.annee+" (MW)";
+  el("regionsTitle").textContent="Classement des régions — "+state.annee+" (MW)";
   el("regions").innerHTML=list.length?list.map(function(d){
     return '<div class="hbar"><span>'+d[0]+'</span><span class="track"><i style="width:'+(100*d[1]/list[0][1])+'%"></i></span><b>'+fmt(d[1])+'</b></div>';
   }).join(""):'<div class="note">Aucune donnée pour ces filtres.</div>';
@@ -891,11 +1249,11 @@ function renderRegionsDark(){
 /* ============ Commun ============ */
 function renderMeta(){
   var b=el("srcBadge");
-  if(theme==="dark"){
+  if(theme==="classique"){
     if(MODE==="live"){b.className="srcbadge src-live";b.textContent="Données ODRÉ synchronisées"}
     else{b.className="srcbadge src-snap";b.textContent="Photo ODRÉ du "+new Date(SNAPSHOT.ts).toLocaleDateString("fr-FR")}
   }else{
-    b.className="";b.textContent=(MODE==="live"?"Données synchronisées":"Photo ODRÉ du "+new Date(SNAPSHOT.ts).toLocaleDateString("fr-FR"));
+    b.className="";b.textContent=(MODE==="live"?"Données ODRÉ synchronisées":"Photo ODRÉ du "+new Date(SNAPSHOT.ts).toLocaleDateString("fr-FR"));
   }
   el("lastUpdate").textContent=(MODE==="live"?"MàJ : ":"données au ")+(MODE==="live"?new Date().toLocaleString("fr-FR"):new Date(SNAPSHOT.ts).toLocaleString("fr-FR"));
 }
@@ -903,7 +1261,7 @@ function render(){
   if(!ROWS.length)return;
   renderFilters();
   setView();
-  if(theme==="dark"){renderHero();renderDonut();renderChart();renderDurationDark();renderRegionsDark()}
+  if(theme==="classique"){renderHero();renderDonut();renderChart();renderEnergyDark();renderDurationDark();renderRegionsDark()}
   else{renderLede();renderMultiples();renderRepartition();renderEvo();renderEnergy();renderDuration();renderRegions()}
   renderMeta();
 }
@@ -928,12 +1286,13 @@ function refresh(){
     }catch(e){}
     if(!used)useSnapshot();
     el("banner").className="banner info";
-    el("banner").innerHTML="Aperçu : synchronisation API bloquée dans ce contexte ; les chiffres sont la <b>photo ODRÉ</b> du "+new Date(SNAPSHOT.ts).toLocaleDateString("fr-FR")+". Dans un navigateur, la page se synchronise automatiquement.";
+    el("banner").innerHTML="Synchronisation API bloquée ici : les chiffres affichés sont la <b>photo ODRÉ</b> du "+new Date(SNAPSHOT.ts).toLocaleDateString("fr-FR")+". Dans un navigateur, la page se synchronise automatiquement.";
     render();
   }).then(function(){btn.disabled=false});
 }
 try{theme=localStorage.getItem("bess-theme")||"tufte"}catch(e){}
-if(theme!=="dark")theme="tufte";
+if(theme==="dark")theme="classique"; /* ancien nom « version originale » */
+if(theme!=="classique")theme="tufte";
 useSnapshot();
 applyTheme();
 applyCompact();
@@ -943,3 +1302,4 @@ var rto=null;window.addEventListener("resize",function(){clearTimeout(rto);rto=s
 </script>
 </body>
 </html>
+
