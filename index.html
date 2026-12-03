@@ -390,6 +390,10 @@ body.theme-classique .btn[disabled]{opacity:.5;cursor:wait}
 body.theme-classique .srcbadge{font-size:11px;font-weight:800;border-radius:999px;padding:4px 10px;letter-spacing:.04em}
 body.theme-classique .src-live{background:rgba(52,211,153,.14);color:#5fe3b3;border:1px solid rgba(52,211,153,.35)}
 body.theme-classique .src-snap{background:rgba(56,182,255,.12);color:#7cc9ff;border:1px solid rgba(56,182,255,.35)}
+a.srcbadge{text-decoration:none}
+a.srcbadge:hover{text-decoration:underline}
+body.theme-tufte #srcBadge{color:#666;font-size:12.5px;text-decoration:none}
+body.theme-tufte #srcBadge:hover{color:#111;text-decoration:underline}
 body.theme-classique .banner{display:none;margin:12px 0 0;font-size:12.5px;border-radius:12px;padding:10px 14px;line-height:1.5}
 body.theme-classique .banner.info{display:block;background:rgba(56,182,255,.08);color:#9fdcff;border:1px solid rgba(56,182,255,.28)}
 body.theme-classique .banner b{color:#d9ecff}
@@ -466,7 +470,7 @@ body.theme-classique svg{display:block}
       <h1>Parc de stockage par batteries en France</h1>
     </div>
     <div class="meta">
-      <span id="srcBadge"></span>
+      <a id="srcBadge" href="https://opendata.reseaux-energies.fr/explore/dataset/registre-national-installation-production-stockage-electricite-agrege/" target="_blank" rel="noopener" title="Voir le registre sur opendata.reseaux-energies.fr"></a>
       <span id="lastUpdate"></span>
       <button class="btn" id="refreshBtn" onclick="refresh()">↻ Actualiser</button>
       <button class="btn" id="themeBtn" onclick="toggleTheme()"></button>
