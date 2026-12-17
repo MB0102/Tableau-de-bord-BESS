@@ -534,14 +534,14 @@ body.theme-classique svg{display:block}
     <div class="main">
       <h2>Distribution des puissances des sites (MW)</h2>
       <div id="powDist"></div>
-      <p class="note">Données ODRÉ agrégées par région × réseau : chaque site compte pour 1, à la valeur moyenne de son groupe.</p>
+      <p class="note">Données ODRÉ agrégées par région × réseau : chaque point est un groupe (aire proportionnelle au nombre de sites), placé à la valeur moyenne de ses sites ; la boîte résume les quartiles pondérés.</p>
     </div>
   </section>
   <section>
     <div class="main">
       <h2>Distribution des durées de stockage des sites (h)</h2>
       <div id="durDist"></div>
-      <p class="note">Données ODRÉ agrégées par région × réseau : chaque site compte pour 1, à la valeur moyenne de son groupe.</p>
+      <p class="note">Données ODRÉ agrégées par région × réseau : chaque point est un groupe (aire proportionnelle au nombre de sites), placé à la valeur moyenne de ses sites ; la boîte résume les quartiles pondérés.</p>
     </div>
   </section>
   <footer>
@@ -602,12 +602,12 @@ body.theme-classique svg{display:block}
     <section class="panel">
       <h2>Distribution des puissances des sites (MW)</h2>
       <div id="powDistDark"></div>
-      <div class="note">Données ODRÉ agrégées par région × réseau : chaque site compte pour 1, à la valeur moyenne de son groupe.</div>
+      <div class="note">Données ODRÉ agrégées par région × réseau : chaque point est un groupe (aire proportionnelle au nombre de sites), placé à la valeur moyenne de ses sites ; la boîte résume les quartiles pondérés.</div>
     </section>
     <section class="panel">
       <h2>Distribution des durées de stockage des sites (h)</h2>
       <div id="durDistDark"></div>
-      <div class="note">Données ODRÉ agrégées par région × réseau : chaque site compte pour 1, à la valeur moyenne de son groupe.</div>
+      <div class="note">Données ODRÉ agrégées par région × réseau : chaque point est un groupe (aire proportionnelle au nombre de sites), placé à la valeur moyenne de ses sites ; la boîte résume les quartiles pondérés.</div>
     </section>
 
   </div>
@@ -1269,67 +1269,95 @@ function renderMeta(){
   }
   el("lastUpdate").textContent=(MODE==="live"?"MàJ : ":"données au ")+(MODE==="live"?new Date().toLocaleString("fr-FR"):new Date(SNAPSHOT.ts).toLocaleString("fr-FR"));
 }
-function distBins(rows,kind){
-  var edges=kind==="pow"?[1,2,5,10,20,50,100,200,500]:[1,2,3,4,6,8,12];
-  var cats=["rpt","rpdE","rpdA"],bins=[];
-  for(var i=0;i<=edges.length;i++){
-    var lab=i===0?"&lt;1":(i===edges.length?"\u2265"+edges[i-1]:fmt1(edges[i-1])+"\u2013"+fmt1(edges[i]));
-    bins.push({lab:lab,parts:{rpt:0,rpdE:0,rpdA:0},total:0});
-  }
+function distGroups(rows,kind){
+  var out=[];
   rows.forEach(function(r){
     var nb=r.nb||1,v;
     if(kind==="pow"){v=(r.pw/nb)/MWDIV}else{if(!(r.pw>0&&r.en>0))return;v=r.en/r.pw}
     if(!isFinite(v)||v<=0)return;
-    var k=0;while(k<edges.length&&v>=edges[k])k++;
-    var c=cats.indexOf(r.c)>=0?r.c:"rpdA";
-    bins[k].parts[c]+=nb;bins[k].total+=nb;
+    out.push({c:r.c,v:v,nb:nb});
   });
-  return {bins:bins};
+  return out;
 }
-function distSvg(id,data){
+function wQuant(arr,q){
+  var a=arr.slice().sort(function(x,y){return x.v-y.v});
+  var tot=a.reduce(function(s,g){return s+g.nb},0);if(!tot)return null;
+  var target=q*tot,acc=0;
+  for(var i=0;i<a.length;i++){acc+=a[i].nb;if(acc>=target)return a[i].v}
+  return a[a.length-1].v;
+}
+function tickFmt(v){
+  if(v===0)return "0";
+  if(v>=10)return fmt(v);
+  if(v>=1)return fmt1(v);
+  if(v>=0.1)return fmt2(v);
+  return String(Number(v.toPrecision(2))).replace(".",",");
+}
+function distTicks(min,max,log){
+  var t=[];
+  if(log){
+    var lo=Math.floor(Math.log10(min)),hi=Math.ceil(Math.log10(max));
+    for(var e=lo;e<=hi;e++){[1,2,5].forEach(function(m){var v=m*Math.pow(10,e);if(v>=min&&v<=max)t.push(v)})}
+  }else{
+    var span=max-min||1,raw=span/5,mag=Math.pow(10,Math.floor(Math.log10(raw))),norm=raw/mag;
+    var step=(norm>=5?10:norm>=2?5:norm>=1?2:1)*mag;
+    for(var v=Math.ceil(min/step)*step;v<=max+1e-9;v+=step)t.push(Math.round(v*1e6)/1e6);
+  }
+  return t;
+}
+function distChart(id,kind){
+  var groups=distGroups(filtered(state.annee),kind);
+  var cats=["rpt","rpdE","rpdA"].filter(function(c){return groups.some(function(g){return g.c===c})});
+  if(!groups.length||!cats.length){el(id).innerHTML='<p class="note">Aucune donnée pour ces filtres.</p>';return}
   var dark=theme==="classique";
-  var ink=dark?"#e9effb":INK,mut=dark?"#8ea3c2":MUT,hair=dark?"rgba(255,255,255,.16)":HAIR;
-  var cats=["rpt","rpdE","rpdA"];
+  var ink=dark?"#e9effb":INK,mut=dark?"#8ea3c2":MUT,hair=dark?"rgba(255,255,255,.14)":HAIR;
+  var log=kind==="pow";
+  var vals=groups.map(function(g){return g.v});
+  var vmin=Math.min.apply(null,vals),vmax=Math.max.apply(null,vals);
+  var lo,hi;
+  if(log){
+    var span=Math.log10(vmax)-Math.log10(vmin);if(!(span>0))span=0.5;
+    lo=Math.log10(vmin)-0.08*span;hi=Math.log10(vmax)+0.08*span;
+  }else{lo=0;hi=vmax*1.08||1}
+  var ticks=distTicks(log?Math.pow(10,lo):lo,log?Math.pow(10,hi):hi,log);
+  if(!ticks.length)ticks=[vmin,vmax];
   var W=chartWidth(id,880),mob=W<640,fs=mob?10.5:12;
-  var bins=data.bins,n=bins.length;
-  var padL=8;bins.forEach(function(b){padL=Math.max(padL,Math.ceil(textW(b.lab.replace(/&lt;/g,"<"),fs))+16)});
-  var padR=54,padT=30,rowH=mob?25:29,barH=mob?12:14;
-  var iw=W-padL-padR,H=padT+n*rowH+8;
-  var mx=1,total=0;
-  bins.forEach(function(b){mx=Math.max(mx,b.total);total+=b.total});
+  var padL=mob?38:46,padR=14,padT=16,padB=mob?46:50,ih=mob?230:270;
+  var H=padT+ih+padB;
+  var Y=function(v){var t=log?Math.log10(v):v;return padT+ih-ih*(t-lo)/(hi-lo)};
+  var laneW=(W-padL-padR)/cats.length,boxW=Math.min(laneW*0.46,96);
   var s='<svg width="'+W+'" height="'+H+'" role="img">';
-  var lx=0;
-  cats.forEach(function(c){
-    var lab=CATSHORT[c];
-    s+='<rect x="'+lx+'" y="5" width="9" height="9" fill="'+catCol(c)+'"/>';
-    s+='<text x="'+(lx+14)+'" y="13" font-size="'+fs+'" fill="'+mut+'">'+lab+'</text>';
-    lx+=textW(lab,fs)+34;
+  ticks.forEach(function(t){
+    var y=Y(t);
+    s+='<line x1="'+padL+'" y1="'+y+'" x2="'+(W-padR)+'" y2="'+y+'" stroke="'+hair+'" stroke-width="1"/>';
+    s+='<text x="'+(padL-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="'+fs+'" fill="'+mut+'">'+tickFmt(t)+'</text>';
   });
-  s+='<text x="'+W+'" y="13" text-anchor="end" font-size="'+fs+'" fill="'+mut+'">'+fmt(total)+' sites</text>';
-  s+='<line x1="'+padL+'" y1="'+(padT-4)+'" x2="'+padL+'" y2="'+(padT+n*rowH-6)+'" stroke="'+hair+'" stroke-width="1"/>';
-  bins.forEach(function(b,i){
-    var y=padT+i*rowH,cy=y+barH/2+4;
-    s+='<text x="'+(padL-8)+'" y="'+cy+'" text-anchor="end" font-size="'+fs+'" fill="'+mut+'">'+b.lab+'</text>';
-    var x=padL;
-    cats.forEach(function(c){
-      var v=b.parts[c];if(!v)return;
-      var w=iw*v/mx;
-      s+='<rect x="'+x+'" y="'+y+'" width="'+Math.max(w,0.8)+'" height="'+barH+'" fill="'+catCol(c)+'"/>';
-      x+=w;
+  cats.forEach(function(c,i){
+    var gs=groups.filter(function(g){return g.c===c});
+    var cx=padL+laneW*(i+0.5),col=catCol(c);
+    var q1=wQuant(gs,0.25),med=wQuant(gs,0.5),q3=wQuant(gs,0.75);
+    var gvals=gs.map(function(g){return g.v});
+    var mn=Math.min.apply(null,gvals),mx=Math.max.apply(null,gvals);
+    var tot=gs.reduce(function(a,g){return a+g.nb},0);
+    gs.forEach(function(g,j){
+      var jitter=(((j*37)%13)-6)/6*boxW*0.55;
+      var r=Math.min(2+Math.sqrt(g.nb)*(mob?0.35:0.5),16);
+      s+='<circle cx="'+(cx+jitter).toFixed(1)+'" cy="'+Y(g.v).toFixed(1)+'" r="'+r.toFixed(1)+'" fill="'+col+'" fill-opacity="0.16"/>';
     });
-    s+='<text x="'+(x+8)+'" y="'+cy+'" font-size="'+fs+'" fill="'+ink+'">'+fmt(b.total)+'</text>';
+    s+='<line x1="'+cx+'" y1="'+Y(mn)+'" x2="'+cx+'" y2="'+Y(mx)+'" stroke="'+col+'" stroke-width="1.2"/>';
+    [mn,mx].forEach(function(v){s+='<line x1="'+(cx-boxW*0.22)+'" y1="'+Y(v)+'" x2="'+(cx+boxW*0.22)+'" y2="'+Y(v)+'" stroke="'+col+'" stroke-width="1.2"/>'});
+    s+='<rect x="'+(cx-boxW/2)+'" y="'+Y(q3)+'" width="'+boxW+'" height="'+Math.max(1.5,Y(q1)-Y(q3))+'" fill="'+col+'" fill-opacity="0.16" stroke="'+col+'" stroke-width="1.2"/>';
+    s+='<line x1="'+(cx-boxW/2)+'" y1="'+Y(med)+'" x2="'+(cx+boxW/2)+'" y2="'+Y(med)+'" stroke="'+col+'" stroke-width="2.4"/>';
+    s+='<text x="'+(cx+boxW/2+7)+'" y="'+(Y(med)+4)+'" font-size="'+fs+'" fill="'+col+'">'+fmt1(med)+'\u00a0'+(kind==="pow"?"MW":"h")+'</text>';
+    s+='<text x="'+cx+'" y="'+(padT+ih+20)+'" text-anchor="middle" font-size="'+fs+'" font-weight="600" fill="'+col+'">'+CATSHORT[c]+'</text>';
+    s+='<text x="'+cx+'" y="'+(padT+ih+34)+'" text-anchor="middle" font-size="'+(fs-1)+'" fill="'+mut+'">'+fmt(tot)+'\u00a0sites</text>';
   });
   s+='</svg>';
-  return s;
+  el(id).innerHTML=s;
 }
-function distRender(id,kind){
-  var data=distBins(filtered(state.annee),kind);
-  var total=data.bins.reduce(function(a,b){return a+b.total},0);
-  el(id).innerHTML=total?distSvg(id,data):'<p class="note">Aucune donnée pour ces filtres.</p>';
-}
-function renderPowDist(){distRender("powDist","pow")}
-function renderDurDist(){distRender("durDist","dur")}
-function renderDistDark(){distRender("powDistDark","pow");distRender("durDistDark","dur")}
+function renderPowDist(){distChart("powDist","pow")}
+function renderDurDist(){distChart("durDist","dur")}
+function renderDistDark(){distChart("powDistDark","pow");distChart("durDistDark","dur")}
 function render(){
   if(!ROWS.length)return;
   renderFilters();
