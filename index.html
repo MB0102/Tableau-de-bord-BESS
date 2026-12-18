@@ -535,14 +535,14 @@ body.theme-classique svg{display:block}
     <div class="main">
       <h2>Distribution des puissances des sites (MW)</h2>
       <div id="powDist"></div>
-      <p class="note">Estimation, pas relevé site par site : ODRÉ agrège par région × réseau. Chaque groupe est placé à la puissance moyenne de ses sites, avec un poids égal à leur nombre. Barres : part des installations par classe ; courbe lissée indicative.</p>
+      <p class="note">Estimation, pas relevé site par site : ODRÉ agrège par région × réseau. Chaque groupe est placé à la puissance moyenne de ses sites, avec un poids égal à leur nombre. Barres : part des installations par classe, avec des bornes en MW entiers.</p>
     </div>
   </section>
   <section>
     <div class="main">
       <h2>Distribution des durées de stockage des sites (h)</h2>
       <div id="durDist"></div>
-      <p class="note">Estimation, pas relevé site par site : ODRÉ agrège par région × réseau. Chaque groupe est placé à la durée moyenne de ses sites, avec un poids égal à leur nombre. Groupes sans énergie positive exclus. Barres : part des installations par classe ; courbe lissée indicative.</p>
+      <p class="note">Estimation, pas relevé site par site : ODRÉ agrège par région × réseau. Chaque groupe est placé à la durée moyenne de ses sites, avec un poids égal à leur nombre. Groupes sans énergie positive exclus. Barres : part des installations par classe, avec des bornes en heures entières.</p>
     </div>
   </section>
   <footer>
@@ -603,12 +603,12 @@ body.theme-classique svg{display:block}
     <section class="panel dist">
       <h2>Distribution des puissances des sites (MW)</h2>
       <div id="powDistDark"></div>
-      <div class="note">Estimation, pas relevé site par site : ODRÉ agrège par région × réseau. Chaque groupe est placé à la puissance moyenne de ses sites, avec un poids égal à leur nombre. Barres : part des installations par classe ; courbe lissée indicative.</div>
+      <div class="note">Estimation, pas relevé site par site : ODRÉ agrège par région × réseau. Chaque groupe est placé à la puissance moyenne de ses sites, avec un poids égal à leur nombre. Barres : part des installations par classe, avec des bornes en MW entiers.</div>
     </section>
     <section class="panel dist">
       <h2>Distribution des durées de stockage des sites (h)</h2>
       <div id="durDistDark"></div>
-      <div class="note">Estimation, pas relevé site par site : ODRÉ agrège par région × réseau. Chaque groupe est placé à la durée moyenne de ses sites, avec un poids égal à leur nombre. Groupes sans énergie positive exclus. Barres : part des installations par classe ; courbe lissée indicative.</div>
+      <div class="note">Estimation, pas relevé site par site : ODRÉ agrège par région × réseau. Chaque groupe est placé à la durée moyenne de ses sites, avec un poids égal à leur nombre. Groupes sans énergie positive exclus. Barres : part des installations par classe, avec des bornes en heures entières.</div>
     </section>
 
   </div>
@@ -1280,28 +1280,8 @@ function distGroups(rows,kind){
   });
   return out;
 }
-function tickFmt(v){
-  if(v===0)return "0";
-  if(v>=10)return fmt(v);
-  if(v>=1)return fmt1(v);
-  if(v>=0.1)return fmt2(v);
-  return String(Number(v.toPrecision(2))).replace(".",",");
-}
-function distEndFmt(v){return v>=10?fmt1(v):tickFmt(v)}
 function pctTickFmt(v){return v===0?"0":(v<10?fmt2(v):fmt1(v))}
 function countLabel(n,word){return fmt(n)+" "+word+(n>1?"s":"")}
-function distTicks(min,max,log){
-  var t=[];
-  if(log){
-    var lo=Math.floor(Math.log10(min)),hi=Math.ceil(Math.log10(max));
-    for(var e=lo;e<=hi;e++){[1,2,5].forEach(function(m){var v=m*Math.pow(10,e);if(v>=min&&v<=max)t.push(v)})}
-  }else{
-    var span=max-min||1,raw=span/5,mag=Math.pow(10,Math.floor(Math.log10(raw))),norm=raw/mag;
-    var step=(norm>=5?10:norm>=2?5:norm>=1?2:1)*mag;
-    for(var v=Math.ceil(min/step)*step;v<=max+1e-9;v+=step)t.push(Math.round(v*1e6)/1e6);
-  }
-  return t;
-}
 function niceDistMax(v){
   if(!(v>0))return 1;
   var mag=Math.pow(10,Math.floor(Math.log10(v))),n=v/mag;
@@ -1309,70 +1289,37 @@ function niceDistMax(v){
   for(var i=0;i<steps.length;i++)if(n<=steps[i]+1e-12)return steps[i]*mag;
   return 10*mag;
 }
-function distModel(groups,kind){
-  var log=kind==="pow",tot=groups.reduce(function(s,g){return s+g.nb},0);
-  var vals=groups.map(function(g){return g.v}),xs=vals.map(function(v){return log?Math.log10(v):v});
-  var xmin=Math.min.apply(null,xs),xmax=Math.max.apply(null,xs);
-  var meanX=groups.reduce(function(s,g,i){return s+xs[i]*g.nb},0)/tot;
-  var out={log:log,total:tot,count:groups.length,vmin:Math.min.apply(null,vals),vmax:Math.max.apply(null,vals),xmin:xmin,xmax:xmax};
-  var span=xmax-xmin;
-  if(span<=1e-12*Math.max(1,Math.abs(xmin),Math.abs(xmax))){
-    var pad=log?0.15:Math.max(Math.abs(meanX)*0.25,0.05),lo=meanX-pad,hi=meanX+pad;
-    if(!log&&lo<0)lo=0;
-    if(!(hi>lo))hi=lo+0.1;
-    out.single=true;out.v=log?Math.pow(10,meanX):meanX;out.center=meanX;out.lo=lo;out.hi=hi;
-    out.bins=1;out.edges=[lo,hi];out.binPct=[100];out.curve=[];out.yMax=100;
-    return out;
-  }
-  var B=Math.max(1,Math.min(10,groups.length)),bw=span/B,edges=[],binW=[],binPct=[];
-  for(var i=0;i<=B;i++)edges.push(i===B?xmax:xmin+i*bw);
+function niceIntStep(range,target){
+  if(!(range>0))return 1;
+  var raw=range/Math.max(1,target),mag=Math.pow(10,Math.floor(Math.log10(raw))),norm=raw/mag;
+  var step=(norm<=1?1:norm<=2?2:norm<=5?5:10)*mag;
+  return Math.max(1,Math.round(step));
+}
+function distModel(groups){
+  var tot=groups.reduce(function(s,g){return s+g.nb},0);
+  var vals=groups.map(function(g){return g.v});
+  var vmin=Math.min.apply(null,vals),vmax=Math.max.apply(null,vals);
+  var binWidth=vmax<=120?1:niceIntStep(vmax,120),hi=binWidth*Math.ceil(vmax/binWidth);
+  if(!(hi>0))hi=binWidth;
+  var B=Math.round(hi/binWidth),edges=[],binW=[],binPct=[];
+  for(var i=0;i<=B;i++)edges.push(i*binWidth);
   for(i=0;i<B;i++){binW.push(0);binPct.push(0)}
-  groups.forEach(function(g,i){
-    var k=Math.floor((xs[i]-xmin)/bw);if(k>=B)k=B-1;if(k<0)k=0;
+  groups.forEach(function(g){
+    var k=Math.floor(g.v/binWidth);if(k>=B)k=B-1;if(k<0)k=0;
     binW[k]+=g.nb;
   });
   for(i=0;i<B;i++)binPct[i]=binW[i]/tot*100;
-  var distinct={};groups.forEach(function(g,i){distinct[xs[i].toPrecision(12)]=1});
-  var sd=Math.sqrt(groups.reduce(function(s,g,i){return s+g.nb*Math.pow(xs[i]-meanX,2)},0)/tot);
-  var curve=[],bandwidth=0;
-  if(groups.length>=4&&Object.keys(distinct).length>=4&&sd>0){
-    bandwidth=Math.max(span/10,Math.min(span/3,0.9*sd*Math.pow(groups.length,-0.2)));
-    var N=120,grid=[],raw=[];
-    for(i=0;i<=N;i++){
-      var x=xmin+span*i/N,sum=0;
-      groups.forEach(function(g,j){
-        var z=(x-xs[j])/bandwidth;
-        sum+=(g.nb/tot)*Math.exp(-0.5*z*z)/(bandwidth*Math.sqrt(2*Math.PI));
-      });
-      grid.push(x);raw.push(sum);
-    }
-    var area=0;for(i=1;i<=N;i++)area+=(raw[i]+raw[i-1])/2*(span/N);
-    if(area>0&&isFinite(area))for(i=0;i<=N;i++)curve.push({x:grid[i],y:raw[i]/area*bw*100});
-  }
-  var maxVal=Math.max.apply(null,binPct.concat(curve.map(function(p){return p.y})));
+  var maxVal=Math.max.apply(null,binPct);
   var yMax=niceDistMax(maxVal*1.05);if(maxVal<=100&&yMax>100)yMax=100;if(yMax<maxVal)yMax=maxVal;
-  out.single=false;out.lo=xmin;out.hi=xmax;out.span=span;out.bins=B;out.binWidth=bw;out.edges=edges;
-  out.binPct=binPct;out.curve=curve;out.bandwidth=bandwidth;out.yMax=yMax;
-  return out;
+  return {total:tot,count:groups.length,vmin:vmin,vmax:vmax,binWidth:binWidth,hi:hi,bins:B,edges:edges,binPct:binPct,yMax:yMax};
 }
 function distLabelTicks(m,X,minGap){
-  if(m.single)return [{v:m.v,x:X(m.center),end:true}];
-  var raw=[{v:m.vmin,end:true},{v:m.vmax,end:true}];
-  distTicks(m.vmin,m.vmax,m.log).forEach(function(v){raw.push({v:v,end:false})});
-  raw.sort(function(a,b){return a.v-b.v});
-  var unique=[];
-  raw.forEach(function(c){
-    var last=unique[unique.length-1];
-    if(last&&Math.abs(last.v-c.v)<=1e-7*Math.max(1,Math.abs(last.v),Math.abs(c.v))){
-      if(c.end)unique[unique.length-1]=c;
-    }else unique.push(c);
-  });
   var out=[];
-  unique.forEach(function(c){
-    var x=X(m.log?Math.log10(c.v):c.v),item={v:c.v,x:x,end:c.end},last=out[out.length-1];
-    if(!last||x-last.x>=minGap)out.push(item);
-    else if(c.end&&c.v===m.vmax)out[out.length-1]=item;
-  });
+  for(var k=0;k<=m.bins;k++){
+    var v=k*m.binWidth,item={v:v,x:X(v),end:k===0||k===m.bins},last=out[out.length-1];
+    if(!last||item.x-last.x>=minGap)out.push(item);
+    else if(k===m.bins)out[out.length-1]=item;
+  }
   return out;
 }
 function distChart(id,kind){
@@ -1380,12 +1327,12 @@ function distChart(id,kind){
   if(!groups.length){el(id).innerHTML='<p class="note">Aucune donnée pour ces filtres.</p>';return}
   var dark=theme==="classique";
   var mut=dark?"#8ea3c2":MUT,hair=dark?"rgba(255,255,255,.14)":HAIR;
-  var col=dark?"#9fdcff":"#2166ac",barCol=dark?"#38b6ff":"#2166ac";
+  var barCol=dark?"#38b6ff":"#2166ac";
   var W=chartWidth(id,880),mob=W<640,fs=mob?10.5:12;
   var padL=mob?44:54,padR=16,padT=34,padB=mob?60:64,ih=mob?190:230;
   var H=padT+ih+padB,base=padT+ih,plotW=W-padL-padR;
-  var m=distModel(groups,kind);
-  var X=function(x){return padL+plotW*(x-m.lo)/(m.hi-m.lo)};
+  var m=distModel(groups);
+  var X=function(v){return padL+plotW*v/m.hi};
   var Y=function(v){return base-ih*v/m.yMax};
   var label=kind==="pow"?"Distribution des puissances":"Distribution des durées de stockage";
   var s='<svg width="'+W+'" height="'+H+'" role="img" aria-label="'+label+' · '+state.annee+'"><title>'+label+' · '+state.annee+'</title>';
@@ -1394,32 +1341,22 @@ function distChart(id,kind){
     if(t>0)s+='<line x1="'+padL+'" y1="'+y.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+y.toFixed(1)+'" stroke="'+hair+'" stroke-width="1"/>';
     s+='<text x="'+(padL-6)+'" y="'+(y+4).toFixed(1)+'" text-anchor="end" font-size="'+(fs-1)+'" fill="'+mut+'">'+pctTickFmt(t)+'</text>';
   });
-  if(m.single){
-    var cx=X(m.center),bw=Math.min(mob?32:44,plotW/5);
-    s+='<rect x="'+(cx-bw/2).toFixed(1)+'" y="'+Y(100).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(base-Y(100)).toFixed(1)+'" fill="'+barCol+'" fill-opacity="'+(dark?0.28:0.18)+'"/>';
-  }else{
-    for(var i=0;i<m.bins;i++){
-      var pct=m.binPct[i];if(!(pct>0))continue;
-      var x0=X(m.edges[i]),x1=X(m.edges[i+1]),gap=mob?0.6:1,y=Y(pct);
-      s+='<rect x="'+(x0+gap/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+Math.max(1,x1-x0-gap).toFixed(1)+'" height="'+Math.max(0,base-y).toFixed(1)+'" fill="'+barCol+'" fill-opacity="'+(dark?0.28:0.18)+'"/>';
-    }
-  }
-  if(m.curve.length){
-    var d="";
-    m.curve.forEach(function(p,i){d+=(i?"L":"M")+X(p.x).toFixed(1)+" "+Y(p.y).toFixed(1)});
-    s+='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+  for(var i=0;i<m.bins;i++){
+    var pct=m.binPct[i];if(!(pct>0))continue;
+    var x0=X(m.edges[i]),x1=X(m.edges[i+1]),gap=mob?0.6:1,y=Y(pct);
+    s+='<rect x="'+(x0+gap/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+Math.max(1,x1-x0-gap).toFixed(1)+'" height="'+Math.max(0,base-y).toFixed(1)+'" fill="'+barCol+'" fill-opacity="'+(dark?0.28:0.18)+'"/>';
   }
   s+='<line x1="'+padL+'" y1="'+padT+'" x2="'+padL+'" y2="'+base+'" stroke="'+mut+'" stroke-width="0.8"/>';
   s+='<line x1="'+padL+'" y1="'+base+'" x2="'+(W-padR)+'" y2="'+base+'" stroke="'+mut+'" stroke-width="0.8"/>';
   distLabelTicks(m,X,mob?46:60).forEach(function(t){
-    var anchor=Math.abs(t.x-padL)<1?"start":(Math.abs(t.x-(W-padR))<1?"end":"middle");
+    var anchor=t.end&&t.v===0?"start":(t.end?"end":"middle");
     s+='<line x1="'+t.x.toFixed(1)+'" y1="'+base+'" x2="'+t.x.toFixed(1)+'" y2="'+(base+4)+'" stroke="'+mut+'" stroke-width="0.8"/>';
-    s+='<text x="'+t.x.toFixed(1)+'" y="'+(base+18)+'" text-anchor="'+anchor+'" font-size="'+(fs-1)+'" fill="'+mut+'">'+(t.end?distEndFmt(t.v):tickFmt(t.v))+'</text>';
+    s+='<text x="'+t.x.toFixed(1)+'" y="'+(base+18)+'" text-anchor="'+anchor+'" font-size="'+(fs-1)+'" fill="'+mut+'">'+fmt(t.v)+'</text>';
   });
-  var xTitle=kind==="pow"?(mob?"Puissance moyenne (MW · échelle log)":"Puissance moyenne par installation (MW · échelle logarithmique)"):"Durée moyenne de stockage (h)";
+  var xTitle=kind==="pow"?(mob?"Puissance moyenne (MW)":"Puissance moyenne par installation (MW)"):"Durée moyenne de stockage (h)";
   s+='<text x="'+(padL+plotW/2).toFixed(1)+'" y="'+(H-7)+'" text-anchor="middle" font-size="'+fs+'" fill="'+mut+'">'+xTitle+'</text>';
   s+='<text x="'+padL+'" y="13" font-size="'+(fs-1)+'" fill="'+mut+'">'+(mob?"% des sites":"% des installations par classe")+'</text>';
-  s+='<text x="'+(W-padR)+'" y="13" text-anchor="end" font-size="'+(fs-1)+'" fill="'+mut+'">'+(mob?countLabel(m.total,"site"):countLabel(m.total,"installation")+" · "+countLabel(groups.length,"groupe"))+'</text>';
+  s+='<text x="'+(W-padR)+'" y="13" text-anchor="end" font-size="'+(fs-1)+'" fill="'+mut+'">'+(mob?countLabel(m.total,"site"):countLabel(m.total,"installation")+" · "+countLabel(m.count,"groupe"))+'</text>';
   s+='</svg>';
   el(id).innerHTML=s;
 }
