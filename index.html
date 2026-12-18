@@ -1295,7 +1295,8 @@ function distModel(groups){
   var vmin=Math.min.apply(null,vals),vmax=Math.max.apply(null,vals);
   var span=vmax-vmin;
   var bw=Math.max(0.5,span/40);
-  var hi=Math.max(1,Math.ceil(vmax+3*bw));
+  var step=vmax<10?1:10;
+  var hi=step*Math.ceil(Math.max(1,Math.ceil(vmax+3*bw))/step);
   var N=200,xs=[],ys=[];
   for(var i=0;i<=N;i++){
     var x=hi*i/N,sum=0;
@@ -1307,15 +1308,11 @@ function distModel(groups){
   }
   var maxY=Math.max.apply(null,ys);
   var yMax=niceDistMax(maxY*1.05);if(yMax<maxY)yMax=maxY;
-  return {total:tot,count:groups.length,vmin:vmin,vmax:vmax,bw:bw,hi:hi,N:N,xs:xs,ys:ys,yMax:yMax};
+  return {total:tot,count:groups.length,vmin:vmin,vmax:vmax,bw:bw,hi:hi,step:step,N:N,xs:xs,ys:ys,yMax:yMax};
 }
-function distLabelTicks(m,X,minGap){
-  var step=m.vmax<10?1:10,out=[];
-  for(var k=0;k<=m.hi;k+=step)out.push({v:k,x:X(k),end:k===0||k===m.hi});
-  if(m.hi%step!==0){
-    var last={v:m.hi,x:X(m.hi),end:true},prev=out[out.length-1];
-    if(last.x-prev.x<minGap)out[out.length-1]=last;else out.push(last);
-  }
+function distLabelTicks(m,X){
+  var out=[];
+  for(var k=0;k<=m.hi;k+=m.step)out.push({v:k,x:X(k),end:k===0||k===m.hi});
   return out;
 }
 function distChart(id,kind){
@@ -1342,7 +1339,7 @@ function distChart(id,kind){
   s+='<path d="'+d+'" fill="none" stroke="'+lineCol+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
   s+='<line x1="'+padL+'" y1="'+padT+'" x2="'+padL+'" y2="'+base+'" stroke="'+mut+'" stroke-width="0.8"/>';
   s+='<line x1="'+padL+'" y1="'+base+'" x2="'+(W-padR)+'" y2="'+base+'" stroke="'+mut+'" stroke-width="0.8"/>';
-  distLabelTicks(m,X,mob?46:60).forEach(function(t){
+  distLabelTicks(m,X).forEach(function(t){
     var anchor=t.end&&t.v===0?"start":(t.end?"end":"middle");
     s+='<line x1="'+t.x.toFixed(1)+'" y1="'+base+'" x2="'+t.x.toFixed(1)+'" y2="'+(base+4)+'" stroke="'+mut+'" stroke-width="0.8"/>';
     s+='<text x="'+t.x.toFixed(1)+'" y="'+(base+18)+'" text-anchor="'+anchor+'" font-size="'+(fs-1)+'" fill="'+mut+'">'+fmt(t.v)+'</text>';
