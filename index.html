@@ -1310,11 +1310,11 @@ function distModel(groups){
   return {total:tot,count:groups.length,vmin:vmin,vmax:vmax,bw:bw,hi:hi,N:N,xs:xs,ys:ys,yMax:yMax};
 }
 function distLabelTicks(m,X,minGap){
-  var out=[];
-  for(var k=0;k<=m.hi;k++){
-    var item={v:k,x:X(k),end:k===0||k===m.hi},last=out[out.length-1];
-    if(!last||item.x-last.x>=minGap)out.push(item);
-    else if(k===m.hi)out[out.length-1]=item;
+  var step=m.vmax<10?1:10,out=[];
+  for(var k=0;k<=m.hi;k+=step)out.push({v:k,x:X(k),end:k===0||k===m.hi});
+  if(m.hi%step!==0){
+    var last={v:m.hi,x:X(m.hi),end:true},prev=out[out.length-1];
+    if(last.x-prev.x<minGap)out[out.length-1]=last;else out.push(last);
   }
   return out;
 }
