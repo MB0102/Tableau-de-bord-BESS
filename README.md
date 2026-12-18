@@ -23,14 +23,13 @@ Télécharger le fichier HTML du tableau de bord, puis l'ouvrir dans n'importe q
 
 ## File d’attente avec stockage
 
-La page autonome [file-attente.html](file-attente.html), également liée depuis l’accueil, présente la file d’attente Enedis des projets avec stockage au **30 septembre 2026** (publication du 20 octobre 2026) :
+La page autonome [file-attente.html](file-attente.html), liée depuis l’accueil, présente la file Enedis des projets avec stockage au **30 septembre 2026** :
 
-- deux cartes en small multiples pour la **BT estimée** et la **HTA estimée**, avec une échelle commune ;
-- filtres par **filière** et par mesure (**MW** ou **affaires de raccordement**) ;
+- deux cartes **BT/HTA estimées** à échelle commune, avec filtres par filière et par mesure (**MW** ou **affaires**) ;
 - détail au survol, au clic et au clavier, puis tableaux des filières et des 94 départements ;
-- **12 997 affaires** et **4 906,8018 MW** au total, réconciliés avec le jeu national Enedis à 0,0006 MW près (arrondis).
+- **12 997 affaires** et **4 906,8 MW**.
 
-Source : [répartition départementale historique de la file d’attente producteur](https://opendata.enedis.fr/datasets/repartition-de-la-file-dattente-producteur-par-departement-historique), Licence Ouverte 2.0. La source ne déclare pas la tension : les tranches ≤ 250 kW sont classées en BT estimée et celles > 250 kW en HTA estimée, en assimilant kW et kVA. Le compteur `FA_en_cours_nbr` approxime des sites/projets par des affaires de raccordement. La Corse (2A/2B), absente du jeu, est indiquée hors périmètre. Cette page embarque sa photo de données et ne se synchronise pas automatiquement.
+Source : [Enedis, file d’attente producteur](https://opendata.enedis.fr/datasets/repartition-de-la-file-dattente-producteur-par-departement-historique), Licence Ouverte 2.0. BT/HTA estimées d’après les tranches de puissance ; tension non déclarée. Nombre d’affaires, pas de sites physiques distincts. Corse hors périmètre. Données embarquées, sans synchronisation automatique.
 
 ## Données et mise à jour
 
