@@ -456,6 +456,8 @@ body.theme-classique .hbar b{text-align:right;font-variant-numeric:tabular-nums}
 body.theme-classique .note{font-size:11px;color:var(--faint);line-height:1.6;margin-top:10px}
 body.theme-classique footer{font-size:11px;color:var(--faint);padding:20px 4px 6px;text-align:center;line-height:1.7}
 body.theme-classique svg{display:block}
+.queue-link{font:inherit;font-size:13px;color:inherit;text-decoration:none;border-bottom:1px solid currentColor;white-space:nowrap}
+.queue-link:hover{border-bottom-color:transparent}
 @media print{
   #refreshBtn,#themeBtn,.banner,.microlab,.chips{display:none!important}
   body{background:#fff!important}
@@ -471,6 +473,7 @@ body.theme-classique svg{display:block}
       <h1>Parc de stockage par batteries en France</h1>
     </div>
     <div class="meta">
+      <a class="queue-link" href="file-attente.html">File d’attente avec stockage</a>
       <a id="srcBadge" href="https://opendata.reseaux-energies.fr/explore/dataset/registre-national-installation-production-stockage-electricite-agrege/" target="_blank" rel="noopener" title="Voir le registre sur opendata.reseaux-energies.fr"></a>
       <span id="lastUpdate"></span>
       <button class="btn" id="refreshBtn" onclick="refresh()">↻ Actualiser</button>

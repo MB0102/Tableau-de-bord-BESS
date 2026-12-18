@@ -1,6 +1,6 @@
 # Tableau de bord – Parc de stockage raccordé (RPT / RPD)
 
-Un seul fichier HTML, **deux habillages** :
+Le tableau de bord du parc raccordé tient dans un seul fichier HTML, avec **deux habillages** :
 
 - **Version Tufte** (par défaut) : redesign selon les principes d'Edward Tufte (*The Visual Display of Quantitative Information*) ;
 - **Version classique** (sombre) : le tableau de bord historique.
@@ -20,6 +20,17 @@ Le bouton en haut à droite (« Version classique » / « Version Tufte ») basc
 ## Ouvrir
 
 Télécharger le fichier HTML du tableau de bord, puis l'ouvrir dans n'importe quel navigateur (double-clic, aucune installation ni serveur requis). La page embarque une photo des données réelles ODRÉ (synchronisée le 28/11/2026) : elle affiche donc des chiffres réels dans tous les contextes. Ouverte dans un navigateur, elle se synchronise en plus automatiquement avec l'API. Le tableau de bord est publié sur GitHub Pages : https://mb0102.github.io/Tableau-de-bord-BESS/
+
+## File d’attente avec stockage
+
+La page autonome [file-attente.html](file-attente.html), également liée depuis l’accueil, présente la file d’attente Enedis des projets avec stockage au **30 septembre 2026** (publication du 20 octobre 2026) :
+
+- deux cartes en small multiples pour la **BT estimée** et la **HTA estimée**, avec une échelle commune ;
+- filtres par **filière** et par mesure (**MW** ou **affaires de raccordement**) ;
+- détail au survol, au clic et au clavier, puis tableaux des filières et des 94 départements ;
+- **12 997 affaires** et **4 906,8018 MW** au total, réconciliés avec le jeu national Enedis à 0,0006 MW près (arrondis).
+
+Source : [répartition départementale historique de la file d’attente producteur](https://opendata.enedis.fr/datasets/repartition-de-la-file-dattente-producteur-par-departement-historique), Licence Ouverte 2.0. La source ne déclare pas la tension : les tranches ≤ 250 kW sont classées en BT estimée et celles > 250 kW en HTA estimée, en assimilant kW et kVA. Le compteur `FA_en_cours_nbr` approxime des sites/projets par des affaires de raccordement. La Corse (2A/2B), absente du jeu, est indiquée hors périmètre. Cette page embarque sa photo de données et ne se synchronise pas automatiquement.
 
 ## Données et mise à jour
 
@@ -57,7 +68,7 @@ La puissance installée est parfois fausse ou surestimante (elle surestime le pa
 
 - Le nombre d'installations est fiable si l'API expose un champ d'agrégation (`nombre_installations`) ; sinon il compte des lignes agrégées et sous-estime les installations de moins de 36 kW.
 - L'agrégation s'appuie sur les libellés du champ `gestionnaire` : un renommage par l'ODRÉ (ex. « RTE ») modifierait le classement RPT/RPD.
-- Pas de carte : les données régionales sont présentées en classement (top 7).
+- Pas de carte dans le tableau de bord du parc raccordé : les données régionales y sont présentées en classement (top 7) ; la file d’attente dispose de sa propre page cartographique.
 - La photo embarquée agrège par région et catégorie : appliquée ligne par ligne sur les données live, la garde « > 8 h » peut écarter légèrement d'autres points, d'où de possibles petites différences entre l'aperçu (photo) et le navigateur (live).
 - Aperçu intégré sur mobile : l'app peut rendre l'aperçu à une largeur desktop puis le réduire visuellement ; la page le détecte et se reformate en colonne unique. Ouvrir le fichier téléchargé dans un navigateur reste l'expérience de référence.
 
