@@ -535,14 +535,14 @@ body.theme-classique svg{display:block}
     <div class="main">
       <h2>Distribution des puissances des sites (MW)</h2>
       <div id="powDist"></div>
-      <p class="note">Estimation, pas relevé site par site : ODRÉ agrège par région × réseau. Chaque groupe est placé à la puissance moyenne de ses sites, avec un poids égal à leur nombre. Barres : part des installations par classe, avec des bornes en MW entiers.</p>
+      <p class="note">Estimation, pas relevé site par site : ODRÉ agrège par région × réseau. Chaque groupe est placé à la puissance moyenne de ses sites, avec un poids égal à leur nombre. Courbe lissée : densité en % par MW, aire sous la courbe = 100 %.</p>
     </div>
   </section>
   <section>
     <div class="main">
       <h2>Distribution des durées de stockage des sites (h)</h2>
       <div id="durDist"></div>
-      <p class="note">Estimation, pas relevé site par site : ODRÉ agrège par région × réseau. Chaque groupe est placé à la durée moyenne de ses sites, avec un poids égal à leur nombre. Groupes sans énergie positive exclus. Barres : part des installations par classe, avec des bornes en heures entières.</p>
+      <p class="note">Estimation, pas relevé site par site : ODRÉ agrège par région × réseau. Chaque groupe est placé à la durée moyenne de ses sites, avec un poids égal à leur nombre. Groupes sans énergie positive exclus. Courbe lissée : densité en % par heure, aire sous la courbe = 100 %.</p>
     </div>
   </section>
   <footer>
@@ -603,12 +603,12 @@ body.theme-classique svg{display:block}
     <section class="panel dist">
       <h2>Distribution des puissances des sites (MW)</h2>
       <div id="powDistDark"></div>
-      <div class="note">Estimation, pas relevé site par site : ODRÉ agrège par région × réseau. Chaque groupe est placé à la puissance moyenne de ses sites, avec un poids égal à leur nombre. Barres : part des installations par classe, avec des bornes en MW entiers.</div>
+      <div class="note">Estimation, pas relevé site par site : ODRÉ agrège par région × réseau. Chaque groupe est placé à la puissance moyenne de ses sites, avec un poids égal à leur nombre. Courbe lissée : densité en % par MW, aire sous la courbe = 100 %.</div>
     </section>
     <section class="panel dist">
       <h2>Distribution des durées de stockage des sites (h)</h2>
       <div id="durDistDark"></div>
-      <div class="note">Estimation, pas relevé site par site : ODRÉ agrège par région × réseau. Chaque groupe est placé à la durée moyenne de ses sites, avec un poids égal à leur nombre. Groupes sans énergie positive exclus. Barres : part des installations par classe, avec des bornes en heures entières.</div>
+      <div class="note">Estimation, pas relevé site par site : ODRÉ agrège par région × réseau. Chaque groupe est placé à la durée moyenne de ses sites, avec un poids égal à leur nombre. Groupes sans énergie positive exclus. Courbe lissée : densité en % par heure, aire sous la courbe = 100 %.</div>
     </section>
 
   </div>
@@ -1289,36 +1289,32 @@ function niceDistMax(v){
   for(var i=0;i<steps.length;i++)if(n<=steps[i]+1e-12)return steps[i]*mag;
   return 10*mag;
 }
-function niceIntStep(range,target){
-  if(!(range>0))return 1;
-  var raw=range/Math.max(1,target),mag=Math.pow(10,Math.floor(Math.log10(raw))),norm=raw/mag;
-  var step=(norm<=1?1:norm<=2?2:norm<=5?5:10)*mag;
-  return Math.max(1,Math.round(step));
-}
 function distModel(groups){
   var tot=groups.reduce(function(s,g){return s+g.nb},0);
   var vals=groups.map(function(g){return g.v});
   var vmin=Math.min.apply(null,vals),vmax=Math.max.apply(null,vals);
-  var binWidth=vmax<=120?1:niceIntStep(vmax,120),hi=binWidth*Math.ceil(vmax/binWidth);
-  if(!(hi>0))hi=binWidth;
-  var B=Math.round(hi/binWidth),edges=[],binW=[],binPct=[];
-  for(var i=0;i<=B;i++)edges.push(i*binWidth);
-  for(i=0;i<B;i++){binW.push(0);binPct.push(0)}
-  groups.forEach(function(g){
-    var k=Math.floor(g.v/binWidth);if(k>=B)k=B-1;if(k<0)k=0;
-    binW[k]+=g.nb;
-  });
-  for(i=0;i<B;i++)binPct[i]=binW[i]/tot*100;
-  var maxVal=Math.max.apply(null,binPct);
-  var yMax=niceDistMax(maxVal*1.05);if(maxVal<=100&&yMax>100)yMax=100;if(yMax<maxVal)yMax=maxVal;
-  return {total:tot,count:groups.length,vmin:vmin,vmax:vmax,binWidth:binWidth,hi:hi,bins:B,edges:edges,binPct:binPct,yMax:yMax};
+  var span=vmax-vmin;
+  var bw=Math.max(0.5,span/40);
+  var hi=Math.max(1,Math.ceil(vmax+3*bw));
+  var N=200,xs=[],ys=[];
+  for(var i=0;i<=N;i++){
+    var x=hi*i/N,sum=0;
+    for(var j=0;j<groups.length;j++){
+      var g=groups[j],z=(x-g.v)/bw,zm=(x+g.v)/bw;
+      sum+=(g.nb/tot)*(Math.exp(-0.5*z*z)+Math.exp(-0.5*zm*zm));
+    }
+    xs.push(x);ys.push(sum/(bw*Math.sqrt(2*Math.PI))*100);
+  }
+  var maxY=Math.max.apply(null,ys);
+  var yMax=niceDistMax(maxY*1.05);if(yMax<maxY)yMax=maxY;
+  return {total:tot,count:groups.length,vmin:vmin,vmax:vmax,bw:bw,hi:hi,N:N,xs:xs,ys:ys,yMax:yMax};
 }
 function distLabelTicks(m,X,minGap){
   var out=[];
-  for(var k=0;k<=m.bins;k++){
-    var v=k*m.binWidth,item={v:v,x:X(v),end:k===0||k===m.bins},last=out[out.length-1];
+  for(var k=0;k<=m.hi;k++){
+    var item={v:k,x:X(k),end:k===0||k===m.hi},last=out[out.length-1];
     if(!last||item.x-last.x>=minGap)out.push(item);
-    else if(k===m.bins)out[out.length-1]=item;
+    else if(k===m.hi)out[out.length-1]=item;
   }
   return out;
 }
@@ -1327,7 +1323,7 @@ function distChart(id,kind){
   if(!groups.length){el(id).innerHTML='<p class="note">Aucune donnée pour ces filtres.</p>';return}
   var dark=theme==="classique";
   var mut=dark?"#8ea3c2":MUT,hair=dark?"rgba(255,255,255,.14)":HAIR;
-  var barCol=dark?"#38b6ff":"#2166ac";
+  var lineCol=dark?"#38b6ff":"#2166ac";
   var W=chartWidth(id,880),mob=W<640,fs=mob?10.5:12;
   var padL=mob?44:54,padR=16,padT=34,padB=mob?60:64,ih=mob?190:230;
   var H=padT+ih+padB,base=padT+ih,plotW=W-padL-padR;
@@ -1341,11 +1337,9 @@ function distChart(id,kind){
     if(t>0)s+='<line x1="'+padL+'" y1="'+y.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+y.toFixed(1)+'" stroke="'+hair+'" stroke-width="1"/>';
     s+='<text x="'+(padL-6)+'" y="'+(y+4).toFixed(1)+'" text-anchor="end" font-size="'+(fs-1)+'" fill="'+mut+'">'+pctTickFmt(t)+'</text>';
   });
-  for(var i=0;i<m.bins;i++){
-    var pct=m.binPct[i];if(!(pct>0))continue;
-    var x0=X(m.edges[i]),x1=X(m.edges[i+1]),gap=mob?0.6:1,y=Y(pct);
-    s+='<rect x="'+(x0+gap/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+Math.max(1,x1-x0-gap).toFixed(1)+'" height="'+Math.max(0,base-y).toFixed(1)+'" fill="'+barCol+'" fill-opacity="'+(dark?0.28:0.18)+'"/>';
-  }
+  var d="";
+  for(var i=0;i<=m.N;i++)d+=(i?"L":"M")+X(m.xs[i]).toFixed(1)+" "+Y(m.ys[i]).toFixed(1);
+  s+='<path d="'+d+'" fill="none" stroke="'+lineCol+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
   s+='<line x1="'+padL+'" y1="'+padT+'" x2="'+padL+'" y2="'+base+'" stroke="'+mut+'" stroke-width="0.8"/>';
   s+='<line x1="'+padL+'" y1="'+base+'" x2="'+(W-padR)+'" y2="'+base+'" stroke="'+mut+'" stroke-width="0.8"/>';
   distLabelTicks(m,X,mob?46:60).forEach(function(t){
@@ -1355,7 +1349,7 @@ function distChart(id,kind){
   });
   var xTitle=kind==="pow"?(mob?"Puissance moyenne (MW)":"Puissance moyenne par installation (MW)"):"Durée moyenne de stockage (h)";
   s+='<text x="'+(padL+plotW/2).toFixed(1)+'" y="'+(H-7)+'" text-anchor="middle" font-size="'+fs+'" fill="'+mut+'">'+xTitle+'</text>';
-  s+='<text x="'+padL+'" y="13" font-size="'+(fs-1)+'" fill="'+mut+'">'+(mob?"% des sites":"% des installations par classe")+'</text>';
+  s+='<text x="'+padL+'" y="13" font-size="'+(fs-1)+'" fill="'+mut+'">'+(mob?(kind==="pow"?"%/MW":"%/h"):(kind==="pow"?"% des installations par MW":"% des installations par h"))+'</text>';
   s+='<text x="'+(W-padR)+'" y="13" text-anchor="end" font-size="'+(fs-1)+'" fill="'+mut+'">'+(mob?countLabel(m.total,"site"):countLabel(m.total,"installation")+" · "+countLabel(m.count,"groupe"))+'</text>';
   s+='</svg>';
   el(id).innerHTML=s;
